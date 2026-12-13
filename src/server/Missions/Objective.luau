@@ -41,7 +41,14 @@ local USE_RANGE = 10
 
 local Objective = {}
 
-local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material?): Part
+local function part(
+	parent: Instance,
+	name: string,
+	size: Vector3,
+	cf: CFrame,
+	color: Color3,
+	material: Enum.Material?
+): Part
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Anchored = true
@@ -72,7 +79,14 @@ end
 
 -- The look of each kind. Returns the part the prompt goes on.
 local function buildFire(model: Model, cf: CFrame): BasePart
-	local core = part(model, "Fire", Vector3.new(3, 0.4, 3), cf * CFrame.new(0, 0.2, 0), Color3.fromRGB(40, 20, 10), Enum.Material.Slate)
+	local core = part(
+		model,
+		"Fire",
+		Vector3.new(3, 0.4, 3),
+		cf * CFrame.new(0, 0.2, 0),
+		Color3.fromRGB(40, 20, 10),
+		Enum.Material.Slate
+	)
 	core.CanCollide = false
 	core.CastShadow = false
 	local fire = Instance.new("Fire")
@@ -97,7 +111,14 @@ end
 
 local function buildLeak(model: Model, cf: CFrame): BasePart
 	-- A dark crack on the wall with air rushing out of it.
-	local core = part(model, "Crack", Vector3.new(2.4, 1.6, 0.2), cf, Color3.fromRGB(20, 20, 26), Enum.Material.Slate)
+	local core = part(
+		model,
+		"Crack",
+		Vector3.new(2.4, 1.6, 0.2),
+		cf,
+		Color3.fromRGB(20, 20, 26),
+		Enum.Material.Slate
+	)
 	ghost(core)
 	local nozzle = Instance.new("Attachment")
 	nozzle.CFrame = CFrame.new(0, 0, -0.2)
@@ -132,23 +153,63 @@ local function buildLeak(model: Model, cf: CFrame): BasePart
 end
 
 local function buildBreaker(model: Model, cf: CFrame): BasePart
-	local core = part(model, "BreakerPanel", Vector3.new(2.6, 4.2, 1.2), cf * CFrame.new(0, 2.1, 0), Color3.fromRGB(58, 62, 74))
-	part(model, "Stripe", Vector3.new(2.62, 0.4, 1.22), cf * CFrame.new(0, 3.6, 0), Color3.fromRGB(255, 196, 40))
-	local lamp = part(model, "Lamp", Vector3.new(0.6, 0.6, 0.2), cf * CFrame.new(0, 2.8, -0.65), Color3.fromRGB(255, 60, 50), Enum.Material.Neon)
+	local core = part(
+		model,
+		"BreakerPanel",
+		Vector3.new(2.6, 4.2, 1.2),
+		cf * CFrame.new(0, 2.1, 0),
+		Color3.fromRGB(58, 62, 74)
+	)
+	part(
+		model,
+		"Stripe",
+		Vector3.new(2.62, 0.4, 1.22),
+		cf * CFrame.new(0, 3.6, 0),
+		Color3.fromRGB(255, 196, 40)
+	)
+	local lamp = part(
+		model,
+		"Lamp",
+		Vector3.new(0.6, 0.6, 0.2),
+		cf * CFrame.new(0, 2.8, -0.65),
+		Color3.fromRGB(255, 60, 50),
+		Enum.Material.Neon
+	)
 	ghost(lamp)
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 60, 50)
 	light.Brightness = 1.5
 	light.Range = 12
 	light.Parent = lamp
-	part(model, "Lever", Vector3.new(0.3, 1.2, 0.3), cf * CFrame.new(0, 1.6, -0.75) * CFrame.Angles(math.rad(-35), 0, 0), Color3.fromRGB(30, 30, 36))
+	part(
+		model,
+		"Lever",
+		Vector3.new(0.3, 1.2, 0.3),
+		cf * CFrame.new(0, 1.6, -0.75) * CFrame.Angles(math.rad(-35), 0, 0),
+		Color3.fromRGB(30, 30, 36)
+	)
 	return core
 end
 
 local function buildRepair(model: Model, cf: CFrame): BasePart
 	-- A scorched equipment box giving off sparks.
-	local core = part(model, "BrokenUnit", Vector3.new(3, 2.4, 2.4), cf * CFrame.new(0, 1.2, 0) * CFrame.Angles(0, math.rad(15), math.rad(8)), Color3.fromRGB(120, 124, 136), Enum.Material.DiamondPlate)
-	part(model, "Scorch", Vector3.new(1.6, 0.1, 1.4), cf * CFrame.new(0.3, 2.45, 0), Color3.fromRGB(26, 22, 22), Enum.Material.Slate).CanCollide = false
+	local core = part(
+		model,
+		"BrokenUnit",
+		Vector3.new(3, 2.4, 2.4),
+		cf * CFrame.new(0, 1.2, 0) * CFrame.Angles(0, math.rad(15), math.rad(8)),
+		Color3.fromRGB(120, 124, 136),
+		Enum.Material.DiamondPlate
+	)
+	part(
+		model,
+		"Scorch",
+		Vector3.new(1.6, 0.1, 1.4),
+		cf * CFrame.new(0.3, 2.45, 0),
+		Color3.fromRGB(26, 22, 22),
+		Enum.Material.Slate
+	).CanCollide =
+		false
 	local sparks = Instance.new("Attachment")
 	sparks.Position = Vector3.new(0, 1.3, 0)
 	sparks.Parent = core

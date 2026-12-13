@@ -55,7 +55,7 @@ function Spots.rooms(): { Room }
 			table.insert(rooms, {
 				name = friendlyName(zone.Parent),
 				zone = zone,
-				kind = "dome",
+				kind = "dome" :: "dome",
 				center = zone.Position,
 				radius = math.min(zone.Size.Y, zone.Size.Z) / 2,
 				floorY = zone.Position.Y - zone.Size.X / 2,
@@ -64,14 +64,14 @@ function Spots.rooms(): { Room }
 			table.insert(rooms, {
 				name = friendlyName(zone.Parent),
 				zone = zone,
-				kind = "corridor",
+				kind = "corridor" :: "corridor",
 				center = zone.Position,
 				radius = zone.Size.X / 2,
 				floorY = zone.Position.Y - zone.Size.Y / 2,
 			})
 		end
 	end
-	table.sort(rooms, function(a, b)
+	table.sort(rooms, function(a: Room, b: Room)
 		return a.name < b.name
 	end)
 	return rooms
@@ -161,7 +161,8 @@ function Spots.groundSpot(center: Vector3, minRadius: number, maxRadius: number)
 	for _ = 1, 12 do
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local distance = rng:NextNumber(minRadius, maxRadius)
-		local probe = center + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+		local probe = center
+			+ Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
 		local hit = Spots.groundBelow(Vector3.new(probe.X, center.Y + 60, probe.Z), 140)
 		if hit and hit.Instance == workspace.Terrain then
 			return hit.Position

@@ -50,7 +50,11 @@ local Eva = MissionConfig.Eva
 local SITE_INFO: { [string]: { name: string, jobs: { string } } } = {
 	SolarField = {
 		name = "Solar Field",
-		jobs = { "Replace burnt-out inverters", "Fix the panel trackers", "Rewire the power junctions" },
+		jobs = {
+			"Replace burnt-out inverters",
+			"Fix the panel trackers",
+			"Rewire the power junctions",
+		},
 	},
 	CommsMast = {
 		name = "Comms Mast",
@@ -89,7 +93,7 @@ local function formatTime(seconds: number): string
 end
 
 local function publish()
-	local list = {}
+	local list: { any } = {}
 	for _, job in jobs do
 		table.insert(list, {
 			site = job.site.name,
@@ -101,7 +105,7 @@ local function publish()
 			z = job.site.center.Z,
 		})
 	end
-	table.sort(list, function(a, b)
+	table.sort(list, function(a: any, b: any)
 		return a.deadline < b.deadline
 	end)
 	Net.setState(MissionConfig.JOBS_ATTRIBUTE, list)
@@ -111,19 +115,20 @@ local function refreshBoard()
 	if #boardLines == 0 then
 		return
 	end
-	local list = {}
+	local list: { Job } = {}
 	for _, job in jobs do
 		table.insert(list, job)
 	end
-	table.sort(list, function(a, b)
+	table.sort(list, function(a: Job, b: Job)
 		return a.deadline < b.deadline
 	end)
 	for i, label in boardLines do
 		local job = list[i]
 		if job then
-			label.Text = `{job.site.name:upper()}  ·  {job.title}  ·  {#job.objectives - left(job)}/{#job.objectives}  ·  {formatTime(
-				job.deadline - now()
-			)}`
+			label.Text =
+				`{job.site.name:upper()}  ·  {job.title}  ·  {#job.objectives - left(job)}/{#job.objectives}  ·  {formatTime(
+					job.deadline - now()
+				)}`
 			label.TextColor3 = Color3.fromRGB(255, 210, 120)
 		elseif i == 1 then
 			label.Text = "No jobs right now. Stand by."
@@ -179,7 +184,11 @@ local function finish(job: Job, solved: boolean)
 	end
 	jobs[job.site] = nil
 	if solved then
-		Net.alertAll("success", "EVA job done", `{job.site.name}: {job.title}. Nice work out there!`)
+		Net.alertAll(
+			"success",
+			"EVA job done",
+			`{job.site.name}: {job.title}. Nice work out there!`
+		)
 		for helper in job.helpers do
 			Net.reward(helper, Eva.COMPLETE_XP, Eva.COMPLETE_CREDITS, `EVA job: {job.title}`)
 		end
@@ -291,11 +300,7 @@ function EvaMissionSystem.spawnJob(reason: string?): boolean
 
 	jobs[site] = job
 	local air = if job.station then " Its oxygen station is offline: watch your tank." else ""
-	Net.alertAll(
-		"warning",
-		`New EVA job: {site.name}`,
-		`{title}. Suit up at the airlock.{air}`
-	)
+	Net.alertAll("warning", `New EVA job: {site.name}`, `{title}. Suit up at the airlock.{air}`)
 	publish()
 	refreshBoard()
 	Log.info("EvaMissionSystem", `Job at {site.name}: {title}`)
@@ -373,7 +378,7 @@ function EvaMissionSystem.init()
 			})
 		end
 	end
-	table.sort(sites, function(a, b)
+	table.sort(sites, function(a: Site, b: Site)
 		return a.id < b.id
 	end)
 end

@@ -98,7 +98,8 @@ function Net.reward(player: Player, xp: number, credits: number, reason: string)
 	end
 	local p = findProgression()
 	if p then
-		local ok, err = pcall(p.award, player, { xp = xp, credits = credits, reason = reason })
+		local ok, err =
+			pcall(p.award, player, { xp = xp, credits = credits, reason = reason } :: any)
 		if ok then
 			return
 		end

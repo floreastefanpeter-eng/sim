@@ -63,7 +63,10 @@ end
 -- Carried samples ----------------------------------------------------------------
 
 local function publishSamples(player: Player)
-	player:SetAttribute(MissionConfig.SAMPLES_ATTRIBUTE, HttpService:JSONEncode(carried[player] or {}))
+	player:SetAttribute(
+		MissionConfig.SAMPLES_ATTRIBUTE,
+		HttpService:JSONEncode(carried[player] or {})
+	)
 end
 
 function ExplorationSystem.getSamples(player: Player): { string }
@@ -208,7 +211,11 @@ local function crystal(parent: Instance, mineralId: MineralId, cf: CFrame, scale
 	for i = 1, shards do
 		local length = rng:NextNumber(1.6, 3.4) * scale
 		local width = rng:NextNumber(0.35, 0.7) * scale
-		local lean = CFrame.Angles(rng:NextNumber(-0.5, 0.5), (i / shards) * math.pi * 2, rng:NextNumber(-0.5, 0.5))
+		local lean = CFrame.Angles(
+			rng:NextNumber(-0.5, 0.5),
+			(i / shards) * math.pi * 2,
+			rng:NextNumber(-0.5, 0.5)
+		)
 		local shard = Instance.new("Part")
 		shard.Name = "Shard"
 		shard.Anchored = true
@@ -216,7 +223,11 @@ local function crystal(parent: Instance, mineralId: MineralId, cf: CFrame, scale
 		shard.CastShadow = false
 		shard.Size = Vector3.new(width, length, width)
 		shard.CFrame = cf
-			* CFrame.new(rng:NextNumber(-0.6, 0.6) * scale, 0.4 * scale, rng:NextNumber(-0.6, 0.6) * scale)
+			* CFrame.new(
+				rng:NextNumber(-0.6, 0.6) * scale,
+				0.4 * scale,
+				rng:NextNumber(-0.6, 0.6) * scale
+			)
 			* lean
 			* CFrame.new(0, length / 2, 0)
 		shard.Color = mineral.color
@@ -246,7 +257,13 @@ local function terrainParams(): RaycastParams
 end
 
 -- Grows a crystal where a ray from `origin` in `direction` hits the cave wall.
-local function crystalOnWall(parent: Instance, mineralId: MineralId, origin: Vector3, direction: Vector3, scale: number)
+local function crystalOnWall(
+	parent: Instance,
+	mineralId: MineralId,
+	origin: Vector3,
+	direction: Vector3,
+	scale: number
+)
 	local hit = workspace:Raycast(origin, direction, terrainParams())
 	if not hit then
 		return
@@ -369,7 +386,9 @@ local function digCave(parent: Instance, angleDegrees: number, number: number)
 		terrain:FillBall(center, R, Enum.Material.Air)
 	end
 	local last = points[#points]
-	local chamberCenter = last + dir * (X.CHAMBER_RADIUS * 0.7) + Vector3.new(0, X.CHAMBER_RADIUS * 0.35, 0)
+	local chamberCenter = last
+		+ dir * (X.CHAMBER_RADIUS * 0.7)
+		+ Vector3.new(0, X.CHAMBER_RADIUS * 0.35, 0)
 	terrain:FillBall(chamberCenter, X.CHAMBER_RADIUS, Enum.Material.Air)
 	-- A flatter floor in the chamber.
 	terrain:FillBlock(
@@ -391,7 +410,13 @@ local function digCave(parent: Instance, angleDegrees: number, number: number)
 		end
 		if i % 9 == 6 then
 			local toSide = if i % 2 == 0 then side else -side
-			crystalOnWall(cave, "lumen", center, (toSide * 1.2 - Vector3.yAxis * 0.4).Unit * (R + 6), 0.9)
+			crystalOnWall(
+				cave,
+				"lumen",
+				center,
+				(toSide * 1.2 - Vector3.yAxis * 0.4).Unit * (R + 6),
+				0.9
+			)
 		end
 	end
 	surveyLamp(cave, chamberCenter, X.CHAMBER_RADIUS)
@@ -417,9 +442,15 @@ local function scatterSurface(parent: Instance)
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local distance = rng:NextNumber(120, flat + 200)
 		local x, z = math.cos(angle) * distance, math.sin(angle) * distance
-		local hit = workspace:Raycast(Vector3.new(x, 300, z), Vector3.new(0, -400, 0), terrainParams())
+		local hit =
+			workspace:Raycast(Vector3.new(x, 300, z), Vector3.new(0, -400, 0), terrainParams())
 		if hit and hit.Normal.Y > 0.8 then
-			crystal(parent, "violetite", CFrame.new(hit.Position) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), 0.8)
+			crystal(
+				parent,
+				"violetite",
+				CFrame.new(hit.Position) * CFrame.Angles(0, rng:NextNumber(0, 6), 0),
+				0.8
+			)
 			placed += 1
 		end
 	end
@@ -433,7 +464,12 @@ local function onAnalyse(player: Player, analyser: BasePart)
 	end
 	local list = carried[player]
 	if not list or #list == 0 then
-		Net.alert(player, "info", "No samples", "Mine crystals in the caves and on the plain, then bring them here.")
+		Net.alert(
+			player,
+			"info",
+			"No samples",
+			"Mine crystals in the caves and on the plain, then bring them here."
+		)
 		return
 	end
 	local xp, credits = 0, 0
@@ -561,7 +597,10 @@ function ExplorationSystem.start()
 		task.wait()
 	end
 	scatterSurface(parent)
-	Log.info("ExplorationSystem", `Caves and deposits ready in {string.format("%.1f", os.clock() - started)} s`)
+	Log.info(
+		"ExplorationSystem",
+		`Caves and deposits ready in {string.format("%.1f", os.clock() - started)} s`
+	)
 end
 
 return ExplorationSystem

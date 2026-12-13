@@ -197,7 +197,11 @@ local function startFire(): Active?
 			if now() - lastSpread >= E.FIRE_SPREAD_SECONDS and remaining(a) < E.FIRE_MAX_SPOTS then
 				lastSpread = now()
 				if addFire(a, room, used) then
-					Net.alertAll("danger", "The fire is spreading", `More flames in the {room.name}.`)
+					Net.alertAll(
+						"danger",
+						"The fire is spreading",
+						`More flames in the {room.name}.`
+					)
 					publish()
 				end
 			end
@@ -207,7 +211,8 @@ local function startFire(): Active?
 					for _, objective in a.objectives do
 						if
 							not objective.done
-							and (objective.core.Position - root.Position).Magnitude < E.FIRE_DAMAGE_RANGE
+							and (objective.core.Position - root.Position).Magnitude
+								< E.FIRE_DAMAGE_RANGE
 						then
 							humanoid:TakeDamage(E.FIRE_DAMAGE_PER_SECOND * dt)
 							break

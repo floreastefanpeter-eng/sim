@@ -84,14 +84,14 @@ local function runStorm()
 			Decay = Color3.fromRGB(70, 44, 82),
 		}, 8)
 	end
-	local oxygen = system("OxygenSystem")
-	if oxygen and oxygen.setDrainMultiplier then
+	local oxygen: any = system("OxygenSystem")
+	if oxygen then
 		oxygen.setDrainMultiplier(W.STORM_OXYGEN_DRAIN_MULTIPLIER)
 	end
 
 	task.wait(W.STORM_SECONDS)
 
-	if oxygen and oxygen.setDrainMultiplier then
+	if oxygen then
 		oxygen.setDrainMultiplier(1)
 	end
 	if atmosphere and saved then
@@ -111,10 +111,16 @@ local function insideAir(position: Vector3): boolean
 		local zone = room.zone
 		local localPoint = zone.CFrame:PointToObjectSpace(position)
 		if room.kind == "dome" then
-			if localPoint.Y * localPoint.Y + localPoint.Z * localPoint.Z < (room.radius + 6) ^ 2 then
+			if
+				localPoint.Y * localPoint.Y + localPoint.Z * localPoint.Z
+				< (room.radius + 6) ^ 2
+			then
 				return true
 			end
-		elseif math.abs(localPoint.X) < zone.Size.X / 2 + 4 and math.abs(localPoint.Z) < zone.Size.Z / 2 then
+		elseif
+			math.abs(localPoint.X) < zone.Size.X / 2 + 4
+			and math.abs(localPoint.Z) < zone.Size.Z / 2
+		then
 			return true
 		end
 	end
@@ -178,7 +184,7 @@ end
 
 local function runShower()
 	local endsAt = os.clock() + W.SHOWER_SECONDS
-	local rovingCenters = {}
+	local rovingCenters: { Vector3 } = {}
 	for _, site in Config.World.SITES do
 		table.insert(rovingCenters, Vector3.new(site.X, 0, site.Y))
 	end
@@ -195,7 +201,11 @@ local function runShower()
 		end
 		task.wait(rng:NextNumber(W.METEOR_EVERY_MIN, W.METEOR_EVERY_MAX))
 	end
-	Net.alertAll("info", "The meteor shower has passed", "Look for glowing fragments near the craters.")
+	Net.alertAll(
+		"info",
+		"The meteor shower has passed",
+		"Look for glowing fragments near the craters."
+	)
 end
 
 -- Running weather -------------------------------------------------------------------
@@ -225,7 +235,8 @@ function WeatherSystem.trigger(kind: Kind?): boolean
 		local length = if pick == "storm" then W.STORM_SECONDS else W.SHOWER_SECONDS
 		publish("active", pick, now() + length)
 		Log.info("WeatherSystem", `{pick} started`)
-		local ok, err = pcall(if pick == "storm" then runStorm else runShower)
+		local run: () -> () = if pick == "storm" then runStorm else runShower
+		local ok, err = pcall(run)
 		if not ok then
 			Log.warn("WeatherSystem", `{pick} failed: {err}`)
 		end
