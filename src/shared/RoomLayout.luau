@@ -46,7 +46,14 @@ function RoomLayout.footprint(itemId: string, r: number): Vector2?
 	return f
 end
 
-local function overlaps(ax: number, az: number, a: Vector2, bx: number, bz: number, b: Vector2): boolean
+local function overlaps(
+	ax: number,
+	az: number,
+	a: Vector2,
+	bx: number,
+	bz: number,
+	b: Vector2
+): boolean
 	return math.abs(ax - bx) * 2 < a.X + b.X - 0.01 and math.abs(az - bz) * 2 < a.Y + b.Y - 0.01
 end
 

@@ -41,7 +41,13 @@ function CrewUi.padding(parent: Instance, pixels: number)
 	p.Parent = parent
 end
 
-function CrewUi.label(parent: Instance, text: string, size: number, color: Color3?, bold: boolean?): TextLabel
+function CrewUi.label(
+	parent: Instance,
+	text: string,
+	size: number,
+	color: Color3?,
+	bold: boolean?
+): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Text = text
@@ -55,7 +61,12 @@ function CrewUi.label(parent: Instance, text: string, size: number, color: Color
 	return l
 end
 
-function CrewUi.button(parent: Instance, text: string, color: Color3, textColor: Color3?): TextButton
+function CrewUi.button(
+	parent: Instance,
+	text: string,
+	color: Color3,
+	textColor: Color3?
+): TextButton
 	local b = Instance.new("TextButton")
 	b.AutoButtonColor = true
 	b.BackgroundColor3 = color
@@ -81,7 +92,12 @@ end
 
 -- A centred panel with a title bar and a close button. The close button is
 -- Modal, which frees the mouse while the panel is open in first person.
-function CrewUi.panel(gui: ScreenGui, title: string, width: number, height: number): (Frame, TextLabel, TextButton)
+function CrewUi.panel(
+	gui: ScreenGui,
+	title: string,
+	width: number,
+	height: number
+): (Frame, TextLabel, TextButton)
 	local frame = Instance.new("Frame")
 	frame.Name = "Panel"
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -120,22 +136,22 @@ function CrewUi.panel(gui: ScreenGui, title: string, width: number, height: numb
 	return frame, heading, close
 end
 
--- The stack of round buttons on the right edge of the screen.
+-- The stack of buttons on the left edge of the screen.
 local hud: Frame? = nil
 function CrewUi.hudButton(text: string, order: number): TextButton
 	if not hud then
 		local gui = CrewUi.screenGui("CrewHud", 5)
 		local stack = Instance.new("Frame")
 		stack.Name = "Stack"
-		stack.AnchorPoint = Vector2.new(1, 0.5)
-		stack.Position = UDim2.new(1, -12, 0.55, 0)
+		stack.AnchorPoint = Vector2.new(0, 0.5)
+		stack.Position = UDim2.new(0, 12, 0.6, 0)
 		stack.Size = UDim2.fromOffset(92, 220)
 		stack.BackgroundTransparency = 1
 		stack.Parent = gui
 		local layout = Instance.new("UIListLayout")
 		layout.Padding = UDim.new(0, 8)
 		layout.SortOrder = Enum.SortOrder.LayoutOrder
-		layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 		layout.Parent = stack
 		hud = stack
 	end

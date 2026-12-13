@@ -191,7 +191,7 @@ return table.freeze({
 	Shop = table.freeze({
 		SHOP_KEY = Enum.KeyCode.B,
 		-- Where the shop kiosk stands (floor point, facing the dome centre).
-		KIOSK_POSITION = Vector3.new(14, 1, 12),
+		KIOSK_POSITION = Vector3.new(12, 1, 24),
 		-- Until saved credits exist, every astronaut gets this many credits
 		-- to try the shop with (session only). Set to 0 to turn it off.
 		STUB_STARTING_CREDITS = 500,
@@ -206,7 +206,7 @@ return table.freeze({
 	Quarters = table.freeze({
 		QUARTERS_KEY = Enum.KeyCode.H,
 		-- Where the quarters lift stands in the base.
-		LIFT_POSITION = Vector3.new(-14, 1, 12),
+		LIFT_POSITION = Vector3.new(-12, 1, 24),
 		-- Where the first room is built, and the gap between rooms.
 		ORIGIN = Vector3.new(0, 700, 2000),
 		SPACING = 60,

@@ -47,18 +47,20 @@ local function bed(m: Model, cf: CFrame)
 		Enum.Material.Fabric
 	)
 	Build.part(m, "Headboard", Vector3.new(5, 4, 0.5), cf * CFrame.new(0, 2, 3.75), C.hullShade)
-	local lamp = Build.neon(
-		m,
-		"ReadingLight",
-		Vector3.new(2, 0.15, 0.3),
-		cf * CFrame.new(0, 3.9, 3.4),
-		WARM
-	)
+	local lamp =
+		Build.neon(m, "ReadingLight", Vector3.new(2, 0.15, 0.3), cf * CFrame.new(0, 3.9, 3.4), WARM)
 	Build.pointLight(lamp, 8, 0.6, WARM)
 end
 
 local function desk(m: Model, cf: CFrame)
-	Build.part(m, "Top", Vector3.new(6, 0.25, 3), cf * CFrame.new(0, 2.6, 0), WOOD, Enum.Material.Wood)
+	Build.part(
+		m,
+		"Top",
+		Vector3.new(6, 0.25, 3),
+		cf * CFrame.new(0, 2.6, 0),
+		WOOD,
+		Enum.Material.Wood
+	)
 	for _, x in { -2.7, 2.7 } do
 		Build.part(m, "Leg", Vector3.new(0.3, 2.5, 2.6), cf * CFrame.new(x, 1.25, 0), C.graphite)
 	end
@@ -71,14 +73,34 @@ local function desk(m: Model, cf: CFrame)
 		C.screen
 	)
 	Build.screen(screen, "orbit", "HOME", Color3.fromRGB(255, 176, 96))
-	Build.part(m, "Keyboard", Vector3.new(1.8, 0.08, 0.6), cf * CFrame.new(0, 2.76, -0.4), C.graphiteLight)
+	Build.part(
+		m,
+		"Keyboard",
+		Vector3.new(1.8, 0.08, 0.6),
+		cf * CFrame.new(0, 2.76, -0.4),
+		C.graphiteLight
+	)
 end
 
 local function chair(m: Model, cf: CFrame)
 	Build.column(m, "Stem", cf.Position, 1.6, 0.4, C.graphite)
 	Build.disc(m, "Foot", (cf * CFrame.new(0, 0.15, 0)).Position, 1.8, 0.15, C.graphite)
-	Build.part(m, "Seat", Vector3.new(1.8, 0.35, 1.8), cf * CFrame.new(0, 1.75, 0), FABRIC, Enum.Material.Fabric)
-	Build.part(m, "Back", Vector3.new(1.8, 1.8, 0.3), cf * CFrame.new(0, 2.8, 0.8), FABRIC, Enum.Material.Fabric)
+	Build.part(
+		m,
+		"Seat",
+		Vector3.new(1.8, 0.35, 1.8),
+		cf * CFrame.new(0, 1.75, 0),
+		FABRIC,
+		Enum.Material.Fabric
+	)
+	Build.part(
+		m,
+		"Back",
+		Vector3.new(1.8, 1.8, 0.3),
+		cf * CFrame.new(0, 2.8, 0.8),
+		FABRIC,
+		Enum.Material.Fabric
+	)
 end
 
 local function lamp(m: Model, cf: CFrame)
@@ -94,7 +116,8 @@ local function lamp(m: Model, cf: CFrame)
 		Enum.Material.Fabric
 	)
 	shade.CastShadow = false
-	local bulb = Build.ball(m, "Bulb", 0.6, (cf * CFrame.new(0, 5.4, 0)).Position, WARM, Enum.Material.Neon)
+	local bulb =
+		Build.ball(m, "Bulb", 0.6, (cf * CFrame.new(0, 5.4, 0)).Position, WARM, Enum.Material.Neon)
 	Build.pointLight(bulb, 16, 0.9, WARM, true)
 end
 
@@ -147,9 +170,23 @@ local function coffeeTable(m: Model, cf: CFrame)
 end
 
 local function bookshelf(m: Model, cf: CFrame)
-	Build.part(m, "Back", Vector3.new(6, 7, 0.3), cf * CFrame.new(0, 3.5, 0.85), WOOD, Enum.Material.Wood)
+	Build.part(
+		m,
+		"Back",
+		Vector3.new(6, 7, 0.3),
+		cf * CFrame.new(0, 3.5, 0.85),
+		WOOD,
+		Enum.Material.Wood
+	)
 	for _, x in { -2.9, 2.9 } do
-		Build.part(m, "Side", Vector3.new(0.25, 7, 2), cf * CFrame.new(x, 3.5, 0), WOOD, Enum.Material.Wood)
+		Build.part(
+			m,
+			"Side",
+			Vector3.new(0.25, 7, 2),
+			cf * CFrame.new(x, 3.5, 0),
+			WOOD,
+			Enum.Material.Wood
+		)
 	end
 	local rng = Random.new(5)
 	local colors = {
@@ -161,7 +198,14 @@ local function bookshelf(m: Model, cf: CFrame)
 	}
 	for shelf = 0, 3 do
 		local y = 0.2 + shelf * 1.75
-		Build.part(m, "Shelf", Vector3.new(5.6, 0.2, 1.8), cf * CFrame.new(0, y, 0), WOOD, Enum.Material.Wood)
+		Build.part(
+			m,
+			"Shelf",
+			Vector3.new(5.6, 0.2, 1.8),
+			cf * CFrame.new(0, y, 0),
+			WOOD,
+			Enum.Material.Wood
+		)
 		if shelf < 3 then
 			local x = -2.6
 			while x < 2.3 do
@@ -189,7 +233,13 @@ local function plush(m: Model, cf: CFrame)
 	Build.ball(m, "Body", 1.4, (cf * CFrame.new(0, 0.7, 0)).Position, purple, Enum.Material.Fabric)
 	Build.ball(m, "Head", 1.1, (cf * CFrame.new(0, 1.75, 0)).Position, purple, Enum.Material.Fabric)
 	for _, x in { -0.22, 0.22 } do
-		Build.ball(m, "Eye", 0.25, (cf * CFrame.new(x, 1.85, -0.48)).Position, Color3.new(0.05, 0.05, 0.08))
+		Build.ball(
+			m,
+			"Eye",
+			0.25,
+			(cf * CFrame.new(x, 1.85, -0.48)).Position,
+			Color3.new(0.05, 0.05, 0.08)
+		)
 		Build.beam(
 			m,
 			"Antenna",
@@ -230,8 +280,19 @@ local function aquarium(m: Model, cf: CFrame)
 	)
 	water.Transparency = 0.5
 	Build.ghost(water)
-	Build.part(m, "Sand", Vector3.new(5.6, 0.3, 2.6), cf * CFrame.new(0, 2.55, 0), Color3.fromRGB(200, 180, 140), Enum.Material.Sand)
-	local colors = { Color3.fromRGB(255, 140, 60), Color3.fromRGB(255, 220, 80), Color3.fromRGB(110, 200, 255) }
+	Build.part(
+		m,
+		"Sand",
+		Vector3.new(5.6, 0.3, 2.6),
+		cf * CFrame.new(0, 2.55, 0),
+		Color3.fromRGB(200, 180, 140),
+		Enum.Material.Sand
+	)
+	local colors = {
+		Color3.fromRGB(255, 140, 60),
+		Color3.fromRGB(255, 220, 80),
+		Color3.fromRGB(110, 200, 255),
+	}
 	for i, color in colors do
 		local fish = Build.part(
 			m,
@@ -243,7 +304,13 @@ local function aquarium(m: Model, cf: CFrame)
 		)
 		Build.ghost(fish)
 	end
-	local light = Build.neon(m, "Light", Vector3.new(5.8, 0.15, 2.8), cf * CFrame.new(0, 5.45, 0), Color3.fromRGB(170, 230, 255))
+	local light = Build.neon(
+		m,
+		"Light",
+		Vector3.new(5.8, 0.15, 2.8),
+		cf * CFrame.new(0, 5.45, 0),
+		Color3.fromRGB(170, 230, 255)
+	)
 	Build.pointLight(light, 10, 0.6, Color3.fromRGB(120, 200, 255))
 end
 
@@ -259,15 +326,32 @@ local function telescope(m: Model, cf: CFrame)
 			C.graphite
 		)
 	end
-	local tube = CFrame.new((cf * CFrame.new(0, 3.9, 0)).Position) * cf.Rotation * CFrame.Angles(math.rad(35), 0, 0)
+	local tube = CFrame.new((cf * CFrame.new(0, 3.9, 0)).Position)
+		* cf.Rotation
+		* CFrame.Angles(math.rad(35), 0, 0)
 	Build.part(m, "Tube", Vector3.new(0.7, 0.7, 3.6), tube, C.hull)
-	Build.part(m, "Lens", Vector3.new(0.75, 0.75, 0.2), tube * CFrame.new(0, 0, -1.8), Color3.fromRGB(230, 182, 60), Enum.Material.Metal)
+	Build.part(
+		m,
+		"Lens",
+		Vector3.new(0.75, 0.75, 0.2),
+		tube * CFrame.new(0, 0, -1.8),
+		Color3.fromRGB(230, 182, 60),
+		Enum.Material.Metal
+	)
 	Build.part(m, "Eyepiece", Vector3.new(0.3, 0.3, 0.6), tube * CFrame.new(0, 0, 2), C.graphite)
 end
 
 local function globe(m: Model, cf: CFrame)
 	Build.column(m, "Pedestal", cf.Position, 2.4, 1.6, C.graphite, Enum.Material.Metal)
-	Build.disc(m, "Glow", (cf * CFrame.new(0, 2.45, 0)).Position, 1.4, 0.06, C.mint, Enum.Material.Neon)
+	Build.disc(
+		m,
+		"Glow",
+		(cf * CFrame.new(0, 2.45, 0)).Position,
+		1.4,
+		0.06,
+		C.mint,
+		Enum.Material.Neon
+	)
 	local planet = Build.ball(
 		m,
 		"HoloPlanet",
@@ -295,9 +379,22 @@ local function arcade(m: Model, cf: CFrame)
 		C.screen
 	)
 	Build.screen(screen, "grid", "COMET RUN", Color3.fromRGB(255, 90, 200))
-	Build.neon(m, "Marquee", Vector3.new(3, 0.8, 0.1), cf * CFrame.new(0, 6.1, -1.15), Color3.fromRGB(255, 90, 200))
+	Build.neon(
+		m,
+		"Marquee",
+		Vector3.new(3, 0.8, 0.1),
+		cf * CFrame.new(0, 6.1, -1.15),
+		Color3.fromRGB(255, 90, 200)
+	)
 	for i, color in { Color3.fromRGB(255, 80, 80), Color3.fromRGB(80, 200, 255) } do
-		Build.ball(m, "Button", 0.3, (cf * CFrame.new(-0.2 + i * 0.5, 3.6, -1.5)).Position, color, Enum.Material.Neon)
+		Build.ball(
+			m,
+			"Button",
+			0.3,
+			(cf * CFrame.new(-0.2 + i * 0.5, 3.6, -1.5)).Position,
+			color,
+			Enum.Material.Neon
+		)
 	end
 	Build.column(m, "Stick", (cf * CFrame.new(-0.8, 3.55, -1.5)).Position, 0.5, 0.15, C.graphite)
 end
@@ -305,11 +402,21 @@ end
 local function trophy(m: Model, cf: CFrame)
 	Build.part(m, "Stand", Vector3.new(3, 3, 2), cf * CFrame.new(0, 1.5, 0), C.graphite)
 	local gold = Color3.fromRGB(230, 182, 60)
-	Build.column(m, "Stem", (cf * CFrame.new(0, 3, 0)).Position, 0.8, 0.35, gold, Enum.Material.Metal)
-	local cup = Build.ball(m, "Cup", 1.3, (cf * CFrame.new(0, 4.3, 0)).Position, gold, Enum.Material.Metal)
+	Build.column(
+		m,
+		"Stem",
+		(cf * CFrame.new(0, 3, 0)).Position,
+		0.8,
+		0.35,
+		gold,
+		Enum.Material.Metal
+	)
+	local cup =
+		Build.ball(m, "Cup", 1.3, (cf * CFrame.new(0, 4.3, 0)).Position, gold, Enum.Material.Metal)
 	cup.Reflectance = 0.2
 	Build.disc(m, "Base", (cf * CFrame.new(0, 3.1, 0)).Position, 1, 0.15, gold, Enum.Material.Metal)
-	local spot = Build.neon(m, "Spot", Vector3.new(2.6, 0.1, 0.1), cf * CFrame.new(0, 3.02, -0.95), WARM)
+	local spot =
+		Build.neon(m, "Spot", Vector3.new(2.6, 0.1, 0.1), cf * CFrame.new(0, 3.02, -0.95), WARM)
 	Build.pointLight(spot, 6, 0.5, WARM)
 end
 

@@ -124,7 +124,12 @@ local function walls(shell: Model, origin: CFrame, theme: Item)
 			shell,
 			"Wall",
 			Vector3.new((SIZE.X - windowWidth) / 2, head - sill, WALL),
-			origin * CFrame.new(side * (windowWidth / 2 + (SIZE.X - windowWidth) / 4), (sill + head) / 2, windowZ),
+			origin
+				* CFrame.new(
+					side * (windowWidth / 2 + (SIZE.X - windowWidth) / 4),
+					(sill + head) / 2,
+					windowZ
+				),
 			wall
 		)
 	end
@@ -143,7 +148,12 @@ local function walls(shell: Model, origin: CFrame, theme: Item)
 			shell,
 			"Mullion",
 			Vector3.new(0.3, head - sill, 0.5),
-			origin * CFrame.new(-windowWidth / 2 + i * windowWidth / 4, (sill + head) / 2, windowZ - 0.2),
+			origin
+				* CFrame.new(
+					-windowWidth / 2 + i * windowWidth / 4,
+					(sill + head) / 2,
+					windowZ - 0.2
+				),
 			C.graphite
 		)
 	end
@@ -255,10 +265,22 @@ local function buildShell(room: Model, origin: CFrame, theme: Item, ownerName: s
 end
 
 -- Builds a room with its floor origin at `origin`.
-function Room.build(parent: Instance, name: string, origin: CFrame, theme: Item, ownerName: string): Model
+function Room.build(
+	parent: Instance,
+	name: string,
+	origin: CFrame,
+	theme: Item,
+	ownerName: string
+): Model
 	local room = Instance.new("Model")
 	room.Name = name
-	local anchor = Build.part(room, "Origin", Vector3.new(1, 0.2, 1), origin * CFrame.new(0, -0.1, 0), C.graphite)
+	local anchor = Build.part(
+		room,
+		"Origin",
+		Vector3.new(1, 0.2, 1),
+		origin * CFrame.new(0, -0.1, 0),
+		C.graphite
+	)
 	anchor.Transparency = 1
 	Build.ghost(anchor)
 	anchor.CFrame = origin

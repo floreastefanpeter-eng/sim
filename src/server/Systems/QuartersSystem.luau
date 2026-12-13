@@ -64,7 +64,9 @@ local friendCache: { [string]: boolean } = {}
 
 local function themeFor(owner: Player): Item
 	local quarters = DataBridge.quarters(owner)
-	local id = if quarters and quarters.theme ~= "" then quarters.theme else Cosmetics.DEFAULTS.Theme
+	local id = if quarters and quarters.theme ~= ""
+		then quarters.theme
+		else Cosmetics.DEFAULTS.Theme
 	local theme = Cosmetics.get(id)
 	if not theme or theme.category ~= "Theme" or not DataBridge.owns(owner, id) then
 		theme = Cosmetics.get(Cosmetics.DEFAULTS.Theme)
@@ -91,6 +93,10 @@ local function buildPlacement(room: Model, placement: Placement)
 	if model then
 		model:SetAttribute(PLACEMENT_ATTRIBUTE, placement.id)
 		model:SetAttribute(ITEM_ATTRIBUTE, placement.item)
+		-- So the client's placement preview knows what is where.
+		model:SetAttribute("PlacementX", placement.x)
+		model:SetAttribute("PlacementZ", placement.z)
+		model:SetAttribute("PlacementR", placement.r)
 	end
 end
 
@@ -133,6 +139,15 @@ local function cleanLayout(owner: Player, items: { Placement }): { Placement }
 	return kept
 end
 
+local function freeSlot(): number?
+	for i = 0, MAX_SLOTS - 1 do
+		if not slotTaken[i] then
+			return i
+		end
+	end
+	return nil
+end
+
 local function ensureRoom(owner: Player): Model?
 	local existing = rooms[owner.UserId]
 	if existing and existing.Parent then
@@ -142,21 +157,19 @@ local function ensureRoom(owner: Player): Model?
 	if not quarters then
 		return nil
 	end
-	local slot = slots[owner.UserId]
-	if not slot then
-		for i = 0, MAX_SLOTS - 1 do
-			if not slotTaken[i] then
-				slot = i
-				break
-			end
-		end
-		if not slot then
-			return nil
-		end
-		slotTaken[slot] = true
-		slots[owner.UserId] = slot
+	local slotIndex = slots[owner.UserId] or freeSlot()
+	if not slotIndex then
+		return nil
 	end
-	local room = Room.build(folder, `Quarters_{owner.UserId}`, roomOrigin(slot), themeFor(owner), ownerName(owner))
+	slotTaken[slotIndex] = true
+	slots[owner.UserId] = slotIndex
+	local room = Room.build(
+		folder,
+		`Quarters_{owner.UserId}`,
+		roomOrigin(slotIndex),
+		themeFor(owner),
+		ownerName(owner)
+	)
 	room:SetAttribute(OWNER_ATTRIBUTE, owner.UserId)
 	quarters.items = cleanLayout(owner, quarters.items)
 	for _, placement in quarters.items do
@@ -173,7 +186,7 @@ local function isFriend(a: Player, b: Player): boolean
 		return cached
 	end
 	local ok, result = pcall(function()
-		return a:IsFriendsWith(b.UserId)
+		return a:IsFriendsWithAsync(b.UserId)
 	end)
 	local friends = ok and result == true
 	if ok then
@@ -296,7 +309,13 @@ local function readPosition(x: unknown, z: unknown, r: unknown): (number?, numbe
 	return x, z, r
 end
 
-local function place(owner: Player, itemId: unknown, x: unknown, z: unknown, r: unknown): (boolean, string)
+local function place(
+	owner: Player,
+	itemId: unknown,
+	x: unknown,
+	z: unknown,
+	r: unknown
+): (boolean, string)
 	local room, why = decorating(owner)
 	local quarters = DataBridge.quarters(owner)
 	if not room or not quarters then
@@ -325,7 +344,8 @@ local function place(owner: Player, itemId: unknown, x: unknown, z: unknown, r: 
 	if problem then
 		return false, problem
 	end
-	local placement: Placement = { id = tostring(quarters.nextId), item = itemId, x = px, z = pz, r = pr }
+	local placement: Placement =
+		{ id = tostring(quarters.nextId), item = itemId, x = px, z = pz, r = pr }
 	quarters.nextId += 1
 	table.insert(quarters.items, placement)
 	buildPlacement(room, placement)
@@ -345,7 +365,13 @@ local function indexOf(items: { Placement }, placementId: unknown): number?
 	return nil
 end
 
-local function move(owner: Player, placementId: unknown, x: unknown, z: unknown, r: unknown): (boolean, string)
+local function move(
+	owner: Player,
+	placementId: unknown,
+	x: unknown,
+	z: unknown,
+	r: unknown
+): (boolean, string)
 	local room, why = decorating(owner)
 	local quarters = DataBridge.quarters(owner)
 	if not room or not quarters then
@@ -392,7 +418,14 @@ end
 
 -- Requests ----------------------------------------------------------------------------
 
-local function onRequest(player: Player, action: unknown, a: unknown, b: unknown, c: unknown, d: unknown): (boolean, string)
+local function onRequest(
+	player: Player,
+	action: unknown,
+	a: unknown,
+	b: unknown,
+	c: unknown,
+	d: unknown
+): (boolean, string)
 	local now = os.clock()
 	if now - (lastRequest[player] or 0) < Config.Shop.REQUEST_COOLDOWN then
 		return false, "Slow down"
@@ -482,7 +515,14 @@ function QuartersSystem.init()
 
 	local remote = Instance.new("RemoteFunction")
 	remote.Name = Cosmetics.QUARTERS_REMOTE
-	remote.OnServerInvoke = function(player: Player, action: unknown, a: unknown, b: unknown, c: unknown, d: unknown)
+	remote.OnServerInvoke = function(
+		player: Player,
+		action: unknown,
+		a: unknown,
+		b: unknown,
+		c: unknown,
+		d: unknown
+	)
 		return onRequest(player, action, a, b, c, d)
 	end
 	remote.Parent = getRemotesFolder()

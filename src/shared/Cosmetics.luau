@@ -48,9 +48,8 @@ export type Item = {
 
 local Cosmetics = {}
 
-Cosmetics.CATEGORIES = table.freeze({ "Uniform", "Helmet", "Emote", "Furniture", "Theme" }) :: {
-	Category,
-}
+local categories: { Category } = { "Uniform", "Helmet", "Emote", "Furniture", "Theme" }
+Cosmetics.CATEGORIES = table.freeze(categories)
 
 Cosmetics.CATEGORY_LABELS = table.freeze({
 	Uniform = "Uniforms",
@@ -141,7 +140,13 @@ local function helmet(
 	})
 end
 
-local function emote(id: string, name: string, description: string, price: number, animation: string)
+local function emote(
+	id: string,
+	name: string,
+	description: string,
+	price: number,
+	animation: string
+)
 	add({
 		id = id,
 		category = "Emote",

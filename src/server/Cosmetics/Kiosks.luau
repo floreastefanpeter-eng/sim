@@ -57,8 +57,15 @@ function Kiosks.buildShop()
 	local model = Instance.new("Model")
 	model.Name = "ShopKiosk"
 	Build.part(model, "Plinth", Vector3.new(5, 0.4, 3), cf * CFrame.new(0, 0.2, 0), C.graphite)
-	Build.neon(model, "PlinthGlow", Vector3.new(5.02, 0.08, 3.02), cf * CFrame.new(0, 0.45, 0), SHOP_ACCENT)
-	local body = Build.part(model, "Body", Vector3.new(4.4, 6, 2.2), cf * CFrame.new(0, 3.4, 0.2), C.hull)
+	Build.neon(
+		model,
+		"PlinthGlow",
+		Vector3.new(5.02, 0.08, 3.02),
+		cf * CFrame.new(0, 0.45, 0),
+		SHOP_ACCENT
+	)
+	local body =
+		Build.part(model, "Body", Vector3.new(4.4, 6, 2.2), cf * CFrame.new(0, 3.4, 0.2), C.hull)
 	local screen = Build.part(
 		model,
 		"Screen",
@@ -67,7 +74,13 @@ function Kiosks.buildShop()
 		C.screen
 	)
 	Build.screen(screen, "bars", "CREW SHOP", SHOP_ACCENT)
-	Build.neon(model, "Crown", Vector3.new(4.4, 0.3, 2.2), cf * CFrame.new(0, 6.55, 0.2), SHOP_ACCENT)
+	Build.neon(
+		model,
+		"Crown",
+		Vector3.new(4.4, 0.3, 2.2),
+		cf * CFrame.new(0, 6.55, 0.2),
+		SHOP_ACCENT
+	)
 	Build.sign(model, (cf * CFrame.new(0, 8.5, 0)).Position, "CREW SHOP", SHOP_ACCENT, 90)
 	prompt(body, Kiosks.SHOP_PROMPT, "Open shop", "Crew shop")
 	model.Parent = servicesModel()
@@ -78,18 +91,38 @@ function Kiosks.buildLift()
 	local model = Instance.new("Model")
 	model.Name = "QuartersLift"
 	Build.part(model, "Pad", Vector3.new(6, 0.3, 6), cf * CFrame.new(0, 0.15, 0), C.graphite)
-	Build.neon(model, "PadRing", Vector3.new(6.02, 0.06, 6.02), cf * CFrame.new(0, 0.32, 0), LIFT_ACCENT)
+	Build.neon(
+		model,
+		"PadRing",
+		Vector3.new(6.02, 0.06, 6.02),
+		cf * CFrame.new(0, 0.32, 0),
+		LIFT_ACCENT
+	)
 	Build.part(model, "Back", Vector3.new(6, 9, 0.6), cf * CFrame.new(0, 4.5, 2.7), C.hull)
 	for _, x in { -2.8, 2.8 } do
 		Build.part(model, "Post", Vector3.new(0.5, 9, 0.5), cf * CFrame.new(x, 4.5, -2.7), C.hull)
-		Build.neon(model, "PostLight", Vector3.new(0.12, 8, 0.12), cf * CFrame.new(x, 4.5, -2.95), LIFT_ACCENT)
+		Build.neon(
+			model,
+			"PostLight",
+			Vector3.new(0.12, 8, 0.12),
+			cf * CFrame.new(x, 4.5, -2.95),
+			LIFT_ACCENT
+		)
 	end
 	Build.part(model, "Roof", Vector3.new(6.4, 0.6, 6.4), cf * CFrame.new(0, 9.3, 0), C.hull)
-	local beam = Build.part(model, "Beam", Vector3.new(4.6, 8.6, 4.6), cf * CFrame.new(0, 4.6, 0), LIFT_ACCENT, Enum.Material.ForceField)
+	local beam = Build.part(
+		model,
+		"Beam",
+		Vector3.new(4.6, 8.6, 4.6),
+		cf * CFrame.new(0, 4.6, 0),
+		LIFT_ACCENT,
+		Enum.Material.ForceField
+	)
 	beam.Transparency = 0.6
 	Build.ghost(beam)
 	beam.CastShadow = false
-	local panel = Build.part(model, "Panel", Vector3.new(2, 2.6, 0.3), cf * CFrame.new(2.1, 4, 2.3), C.screen)
+	local panel =
+		Build.part(model, "Panel", Vector3.new(2, 2.6, 0.3), cf * CFrame.new(2.1, 4, 2.3), C.screen)
 	Build.screen(panel, "text", "QUARTERS", LIFT_ACCENT)
 	Build.sign(model, (cf * CFrame.new(0, 11.5, 0)).Position, "CREW QUARTERS", LIFT_ACCENT, 90)
 	prompt(panel, Kiosks.QUARTERS_PROMPT, "Quarters", "Crew lift")

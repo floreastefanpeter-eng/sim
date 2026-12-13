@@ -83,7 +83,10 @@ local function paintBody(character: Model, suit: Color3)
 		local part = character:FindFirstChild(name)
 		if part and part:IsA("BasePart") then
 			if part:GetAttribute(ROLE_ATTRIBUTE) == nil then
-				part:SetAttribute(ROLE_ATTRIBUTE, if near(part.Color, STANDARD_SUIT) then "suit" else "none")
+				part:SetAttribute(
+					ROLE_ATTRIBUTE,
+					if near(part.Color, STANDARD_SUIT) then "suit" else "none"
+				)
 			end
 			if part:GetAttribute(ROLE_ATTRIBUTE) == "suit" then
 				part.Color = suit

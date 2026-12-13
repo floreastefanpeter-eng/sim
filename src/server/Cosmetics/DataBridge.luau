@@ -241,7 +241,9 @@ function DataBridge.publish(player: Player)
 	for _, category in { "Uniform", "Helmet" } do
 		equipped[category] = DataBridge.equipped(player, category)
 	end
-	local theme = if quarters and quarters.theme ~= "" then quarters.theme else Cosmetics.DEFAULTS.Theme
+	local theme = if quarters and quarters.theme ~= ""
+		then quarters.theme
+		else Cosmetics.DEFAULTS.Theme
 	equipped.Theme = if DataBridge.owns(player, theme) then theme else Cosmetics.DEFAULTS.Theme
 	local state: Cosmetics.PublicState = {
 		owned = owned,
