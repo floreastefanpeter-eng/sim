@@ -1,0 +1,153 @@
+--!strict
+-- Everything a player can pick in the character creator, and the rules the
+-- server uses to check a choice. Shared so the client draws exactly the
+-- options the server accepts.
+--
+-- To add a colour, add a line to the list. To add a hair style, add it here
+-- and teach src/server/Appearance/Look.luau how to build it.
+
+export type Looks = {
+	skinTone: number,
+	hairStyle: number,
+	hairColor: number,
+	eyeColor: number,
+}
+
+export type Swatch = {
+	name: string,
+	color: Color3,
+}
+
+export type HairStyle = {
+	id: string,
+	name: string,
+}
+
+local CharacterOptions = {}
+
+-- Names ---------------------------------------------------------------------
+
+CharacterOptions.NAME_MIN_LENGTH = 1
+CharacterOptions.NAME_MAX_LENGTH = 16
+
+-- Remote names (the server creates them under ReplicatedStorage.Remotes).
+CharacterOptions.REMOTES_FOLDER = "Remotes"
+CharacterOptions.JOIN_REMOTE = "JoinGame"
+CharacterOptions.PREVIEW_REMOTE = "PreviewLooks"
+CharacterOptions.SAVE_REMOTE = "SaveCharacter"
+
+-- Player attributes the server sets.
+CharacterOptions.JOINED_ATTRIBUTE = "HasJoined"
+CharacterOptions.SAVED_ATTRIBUTE = "CharacterSaved"
+CharacterOptions.FIRST_NAME_ATTRIBUTE = "AstronautFirstName"
+CharacterOptions.LAST_NAME_ATTRIBUTE = "AstronautLastName"
+
+-- Options -------------------------------------------------------------------
+
+CharacterOptions.SKIN_TONES = table.freeze({
+	table.freeze({ name = "Porcelain", color = Color3.fromRGB(255, 224, 206) }),
+	table.freeze({ name = "Ivory", color = Color3.fromRGB(241, 204, 170) }),
+	table.freeze({ name = "Sand", color = Color3.fromRGB(226, 180, 140) }),
+	table.freeze({ name = "Honey", color = Color3.fromRGB(205, 150, 105) }),
+	table.freeze({ name = "Bronze", color = Color3.fromRGB(170, 115, 75) }),
+	table.freeze({ name = "Umber", color = Color3.fromRGB(130, 85, 55) }),
+	table.freeze({ name = "Cocoa", color = Color3.fromRGB(96, 62, 42) }),
+	table.freeze({ name = "Ebony", color = Color3.fromRGB(64, 42, 30) }),
+}) :: { Swatch }
+
+CharacterOptions.HAIR_STYLES = table.freeze({
+	table.freeze({ id = "Short", name = "Short" }),
+	table.freeze({ id = "Buzz", name = "Buzz cut" }),
+	table.freeze({ id = "Long", name = "Long" }),
+	table.freeze({ id = "Ponytail", name = "Ponytail" }),
+	table.freeze({ id = "Bun", name = "Space bun" }),
+	table.freeze({ id = "Curly", name = "Curly" }),
+	table.freeze({ id = "Bald", name = "None" }),
+}) :: { HairStyle }
+
+CharacterOptions.HAIR_COLORS = table.freeze({
+	table.freeze({ name = "Black", color = Color3.fromRGB(28, 24, 24) }),
+	table.freeze({ name = "Dark brown", color = Color3.fromRGB(70, 45, 30) }),
+	table.freeze({ name = "Brown", color = Color3.fromRGB(120, 80, 50) }),
+	table.freeze({ name = "Auburn", color = Color3.fromRGB(150, 60, 35) }),
+	table.freeze({ name = "Blonde", color = Color3.fromRGB(225, 190, 120) }),
+	table.freeze({ name = "Grey", color = Color3.fromRGB(170, 170, 175) }),
+	table.freeze({ name = "Violet", color = Color3.fromRGB(150, 90, 220) }),
+	table.freeze({ name = "Teal", color = Color3.fromRGB(50, 170, 170) }),
+}) :: { Swatch }
+
+CharacterOptions.EYE_COLORS = table.freeze({
+	table.freeze({ name = "Brown", color = Color3.fromRGB(95, 60, 35) }),
+	table.freeze({ name = "Hazel", color = Color3.fromRGB(140, 110, 60) }),
+	table.freeze({ name = "Green", color = Color3.fromRGB(60, 140, 80) }),
+	table.freeze({ name = "Blue", color = Color3.fromRGB(60, 120, 210) }),
+	table.freeze({ name = "Grey", color = Color3.fromRGB(120, 130, 140) }),
+	table.freeze({ name = "Amber", color = Color3.fromRGB(210, 140, 40) }),
+	table.freeze({ name = "Violet", color = Color3.fromRGB(140, 80, 200) }),
+}) :: { Swatch }
+
+CharacterOptions.DEFAULT_LOOKS = table.freeze({
+	skinTone = 3,
+	hairStyle = 1,
+	hairColor = 2,
+	eyeColor = 1,
+}) :: Looks
+
+-- Checks --------------------------------------------------------------------
+
+local function isIndex(value: unknown, count: number): boolean
+	return typeof(value) == "number"
+		and value == math.floor(value)
+		and value >= 1
+		and value <= count
+end
+
+-- Returns a clean copy of the looks, or nil if anything is wrong. The server
+-- runs this on everything a client sends.
+function CharacterOptions.sanitizeLooks(value: unknown): Looks?
+	if typeof(value) ~= "table" then
+		return nil
+	end
+	local t = value :: { [any]: unknown }
+	if
+		not isIndex(t.skinTone, #CharacterOptions.SKIN_TONES)
+		or not isIndex(t.hairStyle, #CharacterOptions.HAIR_STYLES)
+		or not isIndex(t.hairColor, #CharacterOptions.HAIR_COLORS)
+		or not isIndex(t.eyeColor, #CharacterOptions.EYE_COLORS)
+	then
+		return nil
+	end
+	return {
+		skinTone = t.skinTone :: number,
+		hairStyle = t.hairStyle :: number,
+		hairColor = t.hairColor :: number,
+		eyeColor = t.eyeColor :: number,
+	}
+end
+
+-- Tidies a typed name (trims, collapses spaces) and checks its shape.
+-- Returns the tidy name, or nil and a message to show the player. Roblox's
+-- text filter is applied on top of this by the server.
+function CharacterOptions.cleanName(value: unknown, label: string): (string?, string?)
+	if typeof(value) ~= "string" then
+		return nil, `{label} is missing.`
+	end
+	if #value > 64 then
+		return nil, `{label} is too long.`
+	end
+	local name = string.gsub(string.gsub(value, "^%s+", ""), "%s+$", "")
+	name = string.gsub(name, "%s+", " ")
+	if #name < CharacterOptions.NAME_MIN_LENGTH then
+		return nil, `Please type a {string.lower(label)}.`
+	end
+	if #name > CharacterOptions.NAME_MAX_LENGTH then
+		return nil, `{label} can be at most {CharacterOptions.NAME_MAX_LENGTH} letters.`
+	end
+	-- Letters, spaces, hyphens and apostrophes only, starting with a letter.
+	if not string.match(name, "^%a[%a '%-]*$") then
+		return nil, `{label} can only use letters, spaces, - and '.`
+	end
+	return name, nil
+end
+
+return table.freeze(CharacterOptions)

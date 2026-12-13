@@ -12,9 +12,14 @@ if Controllers then
 	end
 end
 
-for _, controller in loaded do
+-- Each init runs protected, so one broken module can't stop the others
+-- from loading. Its error still shows in the Output window.
+for name, controller in loaded do
 	if typeof(controller.init) == "function" then
-		controller.init()
+		local ok, err = pcall(controller.init)
+		if not ok then
+			warn(`[AstronautSim] {name}.init failed: {err}`)
+		end
 	end
 end
 

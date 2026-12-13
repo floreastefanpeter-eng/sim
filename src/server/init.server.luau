@@ -13,9 +13,14 @@ if Systems then
 	end
 end
 
-for _, system in loaded do
+-- Each init runs protected, so one broken module can't stop the others
+-- from loading. Its error still shows in the Output window.
+for name, system in loaded do
 	if typeof(system.init) == "function" then
-		system.init()
+		local ok, err = pcall(system.init)
+		if not ok then
+			warn(`[AstronautSim] {name}.init failed: {err}`)
+		end
 	end
 end
 
