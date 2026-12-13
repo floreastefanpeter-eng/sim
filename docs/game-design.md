@@ -71,11 +71,13 @@ bar drain, get the warning, and walk back in to refill.
 
 ## Setting
 
-The base sits on an isolated purple, rocky planet light years from Earth: no
-vegetation, thin violet air, a bright white sun and lower gravity. The hab
-is the hub; Command, Med Lab, Life Support and the Power Room connect to it
-by pressurised corridors. The airlock and rover bay lead outside to the
-solar field, comms mast and drill site, where daily tasks cost oxygen.
+The base sits on an isolated dark purple, rocky planet light years from
+Earth: no vegetation outside, a black sky full of stars, a bright white sun
+and lower gravity. The base is a complex of domes: the main Research Dome
+is the hub, joined by tiled corridors and sliding doors to the Recreation,
+Bio (plants) and Equipment (laser training range) domes. The airlock and
+rover bay lead outside to the solar field, comms mast and drill site, where
+daily tasks cost oxygen.
 
 ## Open questions for later
 

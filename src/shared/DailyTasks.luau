@@ -48,28 +48,28 @@ local CATALOG: { TaskDef } = {
 	{
 		id = "scrubber",
 		name = "Swap the CO2 scrubber cartridge",
-		room = "Life Support",
+		room = "Bio Dome",
 		outside = false,
 		steps = { { station = "LS_Scrubber", action = "Swap cartridge", hold = 3 } },
 	},
 	{
 		id = "o2filter",
 		name = "Clear the O2 generator filter",
-		room = "Life Support",
+		room = "Bio Dome",
 		outside = false,
 		steps = { { station = "LS_O2Filter", action = "Clear filter", hold = 4 } },
 	},
 	{
 		id = "conduits",
 		name = "Reroute the power conduits",
-		room = "Power Room",
+		room = "Equipment Dome",
 		outside = false,
 		steps = { { station = "PW_Conduits", action = "Reroute power", hold = 4 } },
 	},
 	{
 		id = "coolant",
 		name = "Bleed the reactor coolant loop",
-		room = "Power Room",
+		room = "Equipment Dome",
 		outside = false,
 		steps = { { station = "PW_Coolant", action = "Bleed coolant", hold = 3 } },
 	},
@@ -86,7 +86,7 @@ local CATALOG: { TaskDef } = {
 	{
 		id = "report",
 		name = "Send the daily report to Earth",
-		room = "Command",
+		room = "Research Dome",
 		outside = false,
 		steps = {
 			{ station = "CM_Report", action = "Compile report", hold = 3 },
@@ -96,7 +96,7 @@ local CATALOG: { TaskDef } = {
 	{
 		id = "medbay",
 		name = "Restock the med bay",
-		room = "Med Lab",
+		room = "Recreation Dome",
 		outside = false,
 		steps = { { station = "ML_Cabinet", action = "Restock supplies", hold = 3 } },
 	},
@@ -110,7 +110,7 @@ local CATALOG: { TaskDef } = {
 	{
 		id = "recycler",
 		name = "Empty the water recycler",
-		room = "Hab",
+		room = "Recreation Dome",
 		outside = false,
 		steps = { { station = "HB_Recycler", action = "Empty recycler", hold = 3 } },
 	},
@@ -139,7 +139,7 @@ local CATALOG: { TaskDef } = {
 				station = "ML_Analyser",
 				action = "Analyse core",
 				hold = 3,
-				room = "Med Lab",
+				room = "Research Dome",
 				outside = false,
 			},
 		},

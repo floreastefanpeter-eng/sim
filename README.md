@@ -77,21 +77,30 @@ in `src/shared/Config.luau` under `Oxygen`.
 ## Try the planet base
 
 1. Same as above: Baseplate place, `rojo serve`, connect, press **Play**.
-2. You spawn inside the **Hab**, the middle module of a base on a purple,
-   rocky planet under a hard white sun. The grey baseplate is removed while
-   you play (your saved place is not changed). The terrain fills in around
-   the base during the first few seconds.
-3. Corridors lead to **Command**, **Med Lab**, **Life Support** and the
-   **Power Room**; all of them have air. The **Airlock** (south) and the
-   **Rover Bay** (south-west) have none, so oxygen drains there.
-4. Outside, dark trails lead to the **Solar Field**, the **Comms Mast** and
-   the **Drill Site**. Each has a green O2 station for a refill. Gravity is
-   lower than Earth's, so jumps go higher.
+2. You spawn inside the **Research Dome**, the big glass dome in the middle
+   of the base, next to a turning hologram of the planet. The grey baseplate
+   is removed while you play (your saved place is not changed). The terrain
+   fills in around the base during the first few seconds.
+3. Every doorway has a sliding door: walk up and press **E** (or tap the
+   prompt) to open it. It closes by itself a few seconds after you leave.
+4. Corridors with mint tiles lead to the **Recreation Dome** (north), the
+   **Bio Dome** (east) and the **Equipment Dome** (west); all of them have
+   air. The **Airlock** (south) has none, and neither does the open **Rover
+   Bay** outside it, so oxygen drains there.
+5. In the Equipment Dome, hold **E** at the rifle rack by the firing line to
+   take a training rifle. Click (or tap) to fire blue laser bolts at the
+   targets; hits are counted on the scoreboard. Use the rack again to put
+   the rifle back. It goes back by itself if you leave the dome.
+6. Outside, under a black sky full of stars and a hard white sun, dark
+   trails lead to the **Solar Field**, the **Comms Mast** and the **Drill
+   Site** (with its excavator). Each has a green O2 station for a refill.
+   Gravity is lower than Earth's, so jumps go higher.
 
 The base, terrain and lighting are all built by code in `src/server/World`
 each time the server starts, because Rojo syncs scripts, not terrain. Numbers
 to play with are under `World` in `src/shared/Config.luau` (seed, map size,
-gravity, where the outdoor sites go). Set `BUILD_PLANET_BASE = false` to go
+gravity, where the outdoor sites go, how dark the sky is). Doors are under
+`Doors` and the laser range under `LaserRange`; both can take a sound id. Set `BUILD_PLANET_BASE = false` to go
 back to the small test room. You only see the base in Play mode, not while
 editing.
 
@@ -121,7 +130,7 @@ with a `StationId` attribute matching its station to give it a console.
 2. Instead of spawning straight away, you see the game's name over a starry
    sky and the purple planet, with a **Join the crew** button under it. Your
    character does not exist yet, so nothing can happen to it.
-3. Press the button. The screen fades and you spawn in the Hab.
+3. Press the button. The screen fades and you spawn in the Research Dome.
 4. A panel slides in on the right and the camera turns to your face. Type a
    first and last name, then pick a skin tone, hair style (use the arrows),
    hair colour and eye colour. Each pick shows on your character at once.

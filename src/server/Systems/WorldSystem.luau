@@ -29,7 +29,7 @@ local function clearTemplate()
 		baseplate:Destroy()
 	end
 	for _, descendant in workspace:GetDescendants() do
-		if descendant:IsA("SpawnLocation") and descendant.Name ~= "HabSpawn" then
+		if descendant:IsA("SpawnLocation") and descendant.Name ~= "BaseSpawn" then
 			descendant.Enabled = false
 			descendant.Transparency = 1
 			descendant.CanCollide = false

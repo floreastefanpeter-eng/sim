@@ -1,6 +1,6 @@
 --!strict
--- The planet: purple rock terrain, a thin violet atmosphere and a hard white
--- sun. Everything is built from code when the server starts, so it stays in
+-- The planet: dark purple rock terrain with a few grey patches, a black
+-- starry sky and a hard white sun. Everything is built from code when the server starts, so it stays in
 -- Git and Rojo (Rojo syncs scripts, not terrain).
 --
 -- The ground is flat around the base (radius Config.World.FLAT_RADIUS),
@@ -23,14 +23,15 @@ local MAX_Y = 160
 
 local Planet = {}
 
--- Colours for each terrain material: dusty violet plains, lighter lilac
--- rock, near-black purple basalt underneath, darker slate for paths.
+-- Colours for each terrain material: a deep dark purple ground, slightly
+-- lighter purple rock, near-black basalt underneath, darker trails, and a
+-- dusty grey used only for a few rare patches.
 local MATERIAL_COLORS: { [Enum.Material]: Color3 } = {
-	[Enum.Material.Ground] = Color3.fromRGB(112, 78, 150),
-	[Enum.Material.Rock] = Color3.fromRGB(140, 100, 182),
-	[Enum.Material.Basalt] = Color3.fromRGB(58, 38, 84),
-	[Enum.Material.Slate] = Color3.fromRGB(82, 58, 112),
-	[Enum.Material.Sand] = Color3.fromRGB(150, 116, 184),
+	[Enum.Material.Ground] = Color3.fromRGB(56, 32, 82),
+	[Enum.Material.Rock] = Color3.fromRGB(72, 44, 102),
+	[Enum.Material.Basalt] = Color3.fromRGB(30, 18, 44),
+	[Enum.Material.Slate] = Color3.fromRGB(40, 24, 60),
+	[Enum.Material.Salt] = Color3.fromRGB(118, 114, 126),
 }
 
 type Crater = { x: number, z: number, radius: number, depth: number }
@@ -143,8 +144,9 @@ local function writeTerrain()
 					local surface = Enum.Material.Ground
 					if slope > 3.5 then
 						surface = Enum.Material.Rock
-					elseif math.noise(x / 40, z / 40, seed + 51) > 0.35 then
-						surface = Enum.Material.Sand
+					elseif math.noise(x / 34, z / 34, seed + 51) > 0.58 then
+						-- Rare grey patches.
+						surface = Enum.Material.Salt
 					end
 					if surface == Enum.Material.Ground then
 						for _, path in paths do
@@ -222,54 +224,58 @@ local function setLighting()
 		end
 	end
 
-	-- A high, harsh white sun.
-	Lighting.ClockTime = 14.2
-	Lighting.GeographicLatitude = 25
-	Lighting.Brightness = 3.5
-	Lighting.ExposureCompensation = 0
+	-- Space-dark sky full of stars. Roblox only draws stars at night, so the
+	-- clock is set to night and the moon wears the sun's picture: a strong
+	-- white sun in a black, starry sky.
+	Lighting.ClockTime = WorldConfig.CLOCK_TIME
+	Lighting.GeographicLatitude = 28
+	Lighting.Brightness = WorldConfig.LIGHT_BRIGHTNESS
+	Lighting.ExposureCompensation = WorldConfig.EXPOSURE
 	Lighting.ColorShift_Top = Color3.fromRGB(255, 255, 255)
 	Lighting.ColorShift_Bottom = Color3.fromRGB(0, 0, 0)
-	Lighting.Ambient = Color3.fromRGB(40, 28, 58)
-	Lighting.OutdoorAmbient = Color3.fromRGB(110, 86, 140)
-	Lighting.EnvironmentDiffuseScale = 0.4
-	Lighting.EnvironmentSpecularScale = 0.7
+	Lighting.Ambient = Color3.fromRGB(34, 30, 46)
+	Lighting.OutdoorAmbient = WorldConfig.OUTDOOR_AMBIENT
+	Lighting.EnvironmentDiffuseScale = 0.5
+	Lighting.EnvironmentSpecularScale = 0.8
 	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.08
+	Lighting.ShadowSoftness = 0.05
 	Lighting.FogEnd = 100000
 
 	local sky = Instance.new("Sky")
 	sky.Name = "PlanetSky"
-	sky.SunAngularSize = 16
-	sky.MoonAngularSize = 6
-	sky.StarCount = 5000
+	sky.StarCount = WorldConfig.STAR_COUNT
 	sky.CelestialBodiesShown = true
+	sky.MoonTextureId = "rbxasset://sky/sun.jpg"
+	sky.MoonAngularSize = WorldConfig.SUN_SIZE
+	sky.SunAngularSize = WorldConfig.SUN_SIZE
 	sky.Parent = Lighting
 
-	-- Thin violet air: purple haze at the horizon, darker overhead.
+	-- Almost no air: a faint violet glow on the horizon, black above.
 	local atmosphere = Instance.new("Atmosphere")
-	atmosphere.Density = 0.32
-	atmosphere.Offset = 0.15
-	atmosphere.Color = Color3.fromRGB(190, 150, 235)
-	atmosphere.Decay = Color3.fromRGB(70, 30, 110)
-	atmosphere.Glare = 0.8
-	atmosphere.Haze = 1.4
+	atmosphere.Density = 0.22
+	atmosphere.Offset = 0
+	atmosphere.Color = Color3.fromRGB(70, 40, 110)
+	atmosphere.Decay = Color3.fromRGB(20, 8, 36)
+	atmosphere.Glare = 0
+	atmosphere.Haze = 0
 	atmosphere.Parent = Lighting
 
+	-- Bloom makes the sun, the neon strips and the lasers glow.
 	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity = 0.7
-	bloom.Size = 32
-	bloom.Threshold = 1.3
+	bloom.Intensity = 0.9
+	bloom.Size = 30
+	bloom.Threshold = 1.1
 	bloom.Parent = Lighting
 
 	local rays = Instance.new("SunRaysEffect")
-	rays.Intensity = 0.14
-	rays.Spread = 0.7
+	rays.Intensity = 0.12
+	rays.Spread = 0.6
 	rays.Parent = Lighting
 
 	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Contrast = 0.08
-	grade.Saturation = 0.08
-	grade.TintColor = Color3.fromRGB(252, 248, 255)
+	grade.Contrast = 0.1
+	grade.Saturation = 0.05
+	grade.TintColor = Color3.fromRGB(250, 248, 255)
 	grade.Parent = Lighting
 end
 

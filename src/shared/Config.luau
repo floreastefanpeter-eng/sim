@@ -83,13 +83,68 @@ return table.freeze({
 			CommsMast = Vector2.new(-150, -150),
 			DrillSite = Vector2.new(160, 140),
 		}),
+		-- The sky: dark, full of stars, with one hard white sun. Roblox only
+		-- draws stars at night, so the scene is set at night and the moon is
+		-- given the sun's picture. Raise OUTDOOR_AMBIENT or EXPOSURE if the
+		-- surface looks too dark on your screen.
+		CLOCK_TIME = 0.3,
+		SUN_SIZE = 16,
+		STAR_COUNT = 5000,
+		LIGHT_BRIGHTNESS = 3,
+		EXPOSURE = 0.35,
+		OUTDOOR_AMBIENT = Color3.fromRGB(104, 94, 130),
 		-- Dark trails on the ground between the base and the sites.
 		PATHS = table.freeze({
-			{ Vector2.new(0, 90), Vector2.new(0, 145) },
+			{ Vector2.new(0, 84), Vector2.new(0, 145) },
 			{ Vector2.new(0, 112), Vector2.new(150, 132) },
 			{ Vector2.new(0, 112), Vector2.new(-150, 112) },
 			{ Vector2.new(-150, 112), Vector2.new(-150, -138) },
 		}),
+	}),
+
+	-- Sliding doors on every doorway of the base. Press E (or tap the
+	-- prompt) to open one; it closes by itself once nobody is near it.
+	Doors = table.freeze({
+		TAG = "SlidingDoor",
+		-- Seconds the slide takes.
+		OPEN_SECONDS = 0.7,
+		-- An open door closes after this many seconds with nobody near it.
+		AUTO_CLOSE_SECONDS = 4,
+		-- How close (studs) someone must be to keep a door open.
+		HOLD_OPEN_RANGE = 9,
+		-- Optional sounds: paste a sound id from the Creator Store, such as
+		-- "rbxassetid://1234567890". Empty means silent.
+		OPEN_SOUND = "",
+		CLOSE_SOUND = "",
+	}),
+
+	-- The laser range in the equipment dome: a rack of training rifles that
+	-- fire blue laser bolts, and pop-up targets. Lasers never hurt players.
+	LaserRange = table.freeze({
+		RIFLE_NAME = "LaserRifle",
+		TARGET_TAG = "LaserTarget",
+		RACK_TAG = "LaserRifleRack",
+		AREA_TAG = "LaserRangeArea",
+		SCOREBOARD_TAG = "LaserScoreboard",
+		REMOTES_FOLDER = "Remotes",
+		FIRE_REMOTE = "FireLaser",
+		FIRED_REMOTE = "LaserFired",
+		BEAM_COLOR = Color3.fromRGB(70, 170, 255),
+		-- Seconds between shots. The server refuses faster shots.
+		FIRE_COOLDOWN = 0.22,
+		-- Longest shot in studs.
+		MAX_RANGE = 220,
+		-- Seconds a target stays down after a hit.
+		TARGET_RESET_SECONDS = 2.5,
+		-- Player attribute that counts hits this session.
+		HITS_ATTRIBUTE = "RangeHits",
+		-- How the rifle sits in the hand. GRIP_OFFSET is the point on the rifle
+		-- the hand holds (studs from the rifle's middle). If the rifle points
+		-- the wrong way in your game, change GRIP_TURN_DEGREES (try 90 or 180).
+		GRIP_TURN_DEGREES = 0,
+		GRIP_OFFSET = Vector3.new(0, -0.6, 0.35),
+		-- Optional shot sound id from the Creator Store. Empty means silent.
+		SHOT_SOUND = "",
 	}),
 
 	-- The screen players see when they first join. Their character does not
