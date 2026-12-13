@@ -183,12 +183,10 @@ end
 -- loaded).
 function DataBridge.onLoaded(fn: (Player) -> ())
 	if PlayerData then
-		PlayerData.onLoaded(fn)
-		for _, player in Players:GetPlayers() do
-			if PlayerData.getSection(player, COSMETICS) ~= nil then
-				task.spawn(fn, player)
-			end
-		end
+		-- PlayerData also calls it for players already loaded.
+		PlayerData.onLoaded(function(player: Player)
+			fn(player)
+		end)
 		return
 	end
 	table.insert(loadedCallbacks, fn)
