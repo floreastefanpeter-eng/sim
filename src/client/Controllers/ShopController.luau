@@ -175,7 +175,7 @@ local function card(item: Item, state: PublicState, order: number)
 		onClick: (() -> ())?
 	): TextButton
 		local b = CrewUi.button(row, text, color, textColor)
-		b.Size = UDim2.new(1, 0, 1, 0)
+		b.Size = UDim2.fromScale(1, 1)
 		b.TextSize = 13
 		if onClick then
 			local handler = onClick
