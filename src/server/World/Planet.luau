@@ -233,10 +233,10 @@ local function setLighting()
 	Lighting.ExposureCompensation = WorldConfig.EXPOSURE
 	Lighting.ColorShift_Top = Color3.fromRGB(255, 255, 255)
 	Lighting.ColorShift_Bottom = Color3.fromRGB(0, 0, 0)
-	Lighting.Ambient = Color3.fromRGB(34, 30, 46)
+	Lighting.Ambient = Color3.fromRGB(26, 22, 24)
 	Lighting.OutdoorAmbient = WorldConfig.OUTDOOR_AMBIENT
-	Lighting.EnvironmentDiffuseScale = 0.5
-	Lighting.EnvironmentSpecularScale = 0.8
+	Lighting.EnvironmentDiffuseScale = 0.35
+	Lighting.EnvironmentSpecularScale = 0.5
 	Lighting.GlobalShadows = true
 	Lighting.ShadowSoftness = 0.05
 	Lighting.FogEnd = 100000
@@ -262,9 +262,9 @@ local function setLighting()
 
 	-- Bloom makes the sun, the neon strips and the lasers glow.
 	local bloom = Instance.new("BloomEffect")
-	bloom.Intensity = 0.9
-	bloom.Size = 30
-	bloom.Threshold = 1.1
+	bloom.Intensity = 0.5
+	bloom.Size = 24
+	bloom.Threshold = 1.5
 	bloom.Parent = Lighting
 
 	local rays = Instance.new("SunRaysEffect")
@@ -275,7 +275,7 @@ local function setLighting()
 	local grade = Instance.new("ColorCorrectionEffect")
 	grade.Contrast = 0.1
 	grade.Saturation = 0.05
-	grade.TintColor = Color3.fromRGB(250, 248, 255)
+	grade.TintColor = Color3.fromRGB(255, 248, 240)
 	grade.Parent = Lighting
 end
 

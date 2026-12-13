@@ -102,6 +102,12 @@ return table.freeze({
 		STATE_ATTRIBUTE = "DailyTasks",
 	}),
 
+	-- First person only: players see through their astronaut's eyes and
+	-- cannot zoom out. Set to false to allow the normal third-person camera.
+	Camera = table.freeze({
+		FIRST_PERSON_ONLY = true,
+	}),
+
 	-- The crew tablet every astronaut holds.
 	Tablet = table.freeze({
 		-- Where the tablet sits in the hand. If it looks wrong in your game,
@@ -109,7 +115,7 @@ return table.freeze({
 		TILT_DEGREES = 55,
 		FORWARD_OFFSET = 0.45,
 		-- Key that opens and closes the big tablet view.
-		TOGGLE_KEY = Enum.KeyCode.T,
+		TOGGLE_KEY = Enum.KeyCode.Q,
 	}),
 
 	-- The planet and the base. Built from code when the server starts (see
@@ -140,8 +146,8 @@ return table.freeze({
 		SUN_SIZE = 16,
 		STAR_COUNT = 5000,
 		LIGHT_BRIGHTNESS = 3,
-		EXPOSURE = 0.35,
-		OUTDOOR_AMBIENT = Color3.fromRGB(104, 94, 130),
+		EXPOSURE = 0.1,
+		OUTDOOR_AMBIENT = Color3.fromRGB(116, 104, 144),
 		-- Dark trails on the ground between the base and the sites.
 		PATHS = table.freeze({
 			{ Vector2.new(0, 84), Vector2.new(0, 145) },

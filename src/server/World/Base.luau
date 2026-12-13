@@ -304,6 +304,24 @@ local function corridor(
 	local half = CORRIDOR_WIDTH / 2
 
 	tiledFloor(model, base, CORRIDOR_WIDTH, length)
+	-- The corridor's share of the base's foundation plinth.
+	Build.part(
+		model,
+		"Foundation",
+		Vector3.new(CORRIDOR_WIDTH + 8, 2, length + 4),
+		base * CFrame.new(0, -1.3, 0),
+		C.foundation,
+		Enum.Material.Pavement
+	)
+	for _, side in { -1, 1 } do
+		Build.neon(
+			model,
+			"FoundationLight",
+			Vector3.new(0.35, 0.06, length + 4),
+			base * CFrame.new(side * (CORRIDOR_WIDTH / 2 + 3.6), -0.27, 0),
+			accent
+		)
+	end
 
 	-- Walls with a long window band, chamfered ceiling.
 	local sill, head = 3.2, 6.2
@@ -465,6 +483,14 @@ local function airlock(parent: Instance): Model
 		CFrame.new(cx, FLOOR_TOP / 2 - 0.5, cz),
 		C.graphiteLight,
 		Enum.Material.DiamondPlate
+	)
+	Build.part(
+		model,
+		"Foundation",
+		Vector3.new(w + 10, 2, d + 10),
+		CFrame.new(cx, FLOOR_TOP - 1.3, cz),
+		C.foundation,
+		Enum.Material.Pavement
 	)
 	-- Hazard stripes along the floor edges.
 	for _, x in { -w / 2 + 0.6, w / 2 - 0.6 } do
@@ -765,7 +791,7 @@ local function commsMast(parent: Instance, center: Vector3)
 		"Beacon",
 		1,
 		(dishCFrame * CFrame.new(0, 0, -6)).Position,
-		Color3.fromRGB(255, 80, 80),
+		Build.glow(Color3.fromRGB(255, 80, 80)),
 		Enum.Material.Neon
 	)
 	Build.tag(beacon, "BaseBlink")
@@ -1162,7 +1188,7 @@ local function equipment(model: Model, center: Vector2)
 		-- The face: rings stacked on a disc, all parts named Face*.
 		local faceCf = cf * CFrame.new(0, 5, 0) * CFrame.Angles(0, math.rad(90), 0)
 		Build.cylinder(target, "FaceDisc", 0.3, 4, faceCf, C.hull)
-		Build.cylinder(target, "FaceRing", 0.32, 3, faceCf, accent, Enum.Material.Neon).CastShadow =
+		Build.cylinder(target, "FaceRing", 0.32, 3, faceCf, Build.glow(accent), Enum.Material.Neon).CastShadow =
 			false
 		Build.cylinder(target, "FaceInner", 0.34, 2, faceCf, C.hull)
 		Build.cylinder(
@@ -1171,7 +1197,7 @@ local function equipment(model: Model, center: Vector2)
 			0.36,
 			0.9,
 			faceCf,
-			Color3.fromRGB(255, 90, 90),
+			Build.glow(Color3.fromRGB(255, 90, 90)),
 			Enum.Material.Neon
 		).CastShadow =
 			false
@@ -1257,7 +1283,7 @@ local DOMES: { DomePlan } = {
 			wallHeight = 12,
 			rise = 22,
 			accent = ACCENT_RESEARCH,
-			floorColor = Color3.fromRGB(226, 230, 236),
+			floorColor = Color3.fromRGB(204, 196, 184),
 			floorMaterial = Enum.Material.Marble,
 			doors = { 0, 90, 180, 270 },
 			air = true,
@@ -1273,8 +1299,8 @@ local DOMES: { DomePlan } = {
 			wallHeight = 12,
 			rise = 16,
 			accent = ACCENT_RECREATION,
-			floorColor = Color3.fromRGB(214, 206, 196),
-			floorMaterial = Enum.Material.WoodPlanks,
+			floorColor = Color3.fromRGB(190, 166, 138),
+			floorMaterial = Enum.Material.Limestone,
 			doors = { 90 },
 			air = true,
 		},
@@ -1289,8 +1315,8 @@ local DOMES: { DomePlan } = {
 			wallHeight = 12,
 			rise = 18,
 			accent = ACCENT_BIO,
-			floorColor = Color3.fromRGB(196, 214, 200),
-			floorMaterial = Enum.Material.Slate,
+			floorColor = Color3.fromRGB(170, 208, 184),
+			floorMaterial = Enum.Material.Marble,
 			doors = { 180 },
 			air = true,
 		},
@@ -1305,8 +1331,8 @@ local DOMES: { DomePlan } = {
 			wallHeight = 12,
 			rise = 16,
 			accent = ACCENT_EQUIPMENT,
-			floorColor = Color3.fromRGB(150, 156, 170),
-			floorMaterial = Enum.Material.DiamondPlate,
+			floorColor = Color3.fromRGB(132, 134, 142),
+			floorMaterial = Enum.Material.Slate,
 			doors = { 0 },
 			air = true,
 		},

@@ -126,37 +126,57 @@ function Dome.build(parent: Instance, spec: DomeSpec): DomeInfo
 		doorAt[math.round(angle / 360 * N) % N] = true
 	end
 
-	-- Floor: a round slab with two inlaid rings of light and a centre disc.
+	-- Foundation: a dark plinth a little wider than the dome, so the base
+	-- stands on its own platform instead of the bare ground.
 	local center = Vector3.new(cx, floorY, cz)
-	Build.disc(model, "Floor", center, R * 2 + 2, 2, spec.floorColor, spec.floorMaterial)
 	Build.disc(
 		model,
-		"FloorRing",
-		center + Vector3.new(0, 0.03, 0),
-		R * 1.3,
-		0.1,
-		spec.accent,
-		Enum.Material.Neon
-	).CastShadow =
-		false
+		"Foundation",
+		Vector3.new(cx, floorY - 0.3, cz),
+		R * 2 + 10,
+		2,
+		C.foundation,
+		Enum.Material.Pavement
+	)
+	Build.ring(
+		model,
+		"FoundationLight",
+		Vector3.new(cx, floorY - 0.28, cz),
+		R + 4.6,
+		0.35,
+		spec.accent
+	)
+
+	-- Floor: a tiled disc on a grout slab, with a ring of light and a
+	-- darker centre medallion.
 	Build.disc(
 		model,
-		"FloorInlay",
-		center + Vector3.new(0, 0.05, 0),
-		R * 1.3 - 0.6,
-		0.1,
+		"Floor",
+		center - Vector3.new(0, 0.2, 0),
+		R * 2 + 2,
+		2,
+		C.grout,
+		Enum.Material.Concrete
+	)
+	Build.roundTiles(
+		model,
+		center,
+		apothem - 0.2,
+		4,
 		spec.floorColor,
+		spec.floorColor:Lerp(Color3.new(0, 0, 0), 0.08),
 		spec.floorMaterial
 	)
 	Build.disc(
 		model,
 		"FloorCentre",
-		center + Vector3.new(0, 0.07, 0),
-		R * 0.5,
+		center + Vector3.new(0, 0.04, 0),
+		R * 0.42,
 		0.1,
 		C.graphiteLight,
 		Enum.Material.Marble
 	)
+	Build.ring(model, "FloorRing", center + Vector3.new(0, 0.02, 0), R * 0.62, 0.3, spec.accent)
 
 	local doorways: { [number]: Vector3 } = {}
 	for k = 0, N - 1 do
@@ -308,7 +328,7 @@ function Dome.build(parent: Instance, spec: DomeSpec): DomeInfo
 		Vector3.new(cx, capY - 0.6, cz),
 		capDiameter * 0.7,
 		0.2,
-		spec.accent,
+		Build.glow(spec.accent),
 		Enum.Material.Neon
 	).CastShadow =
 		false
