@@ -75,13 +75,13 @@ local function buildHud(parent: Instance): Hud
 	stroke.Thickness = 2
 	stroke.Parent = panel
 
-	makeLabel(panel, "Title", UDim2.new(0, 40, 0, 26), UDim2.new(0, 10, 0, 8)).Text = "O2"
-	local percent = makeLabel(panel, "Percent", UDim2.new(0, 60, 0, 22), UDim2.new(1, -70, 0, 10))
+	makeLabel(panel, "Title", UDim2.fromOffset(40, 26), UDim2.fromOffset(10, 8)).Text = "O2"
+	local percent = makeLabel(panel, "Percent", UDim2.fromOffset(60, 22), UDim2.new(1, -70, 0, 10))
 	percent.TextXAlignment = Enum.TextXAlignment.Right
 
 	local track = Instance.new("Frame")
 	track.Name = "Track"
-	track.Position = UDim2.new(0, 56, 0, 12)
+	track.Position = UDim2.fromOffset(56, 12)
 	track.Size = UDim2.new(1, -136, 0, 18)
 	track.BackgroundColor3 = Color3.fromRGB(40, 48, 60)
 	track.Parent = panel
@@ -94,7 +94,7 @@ local function buildHud(parent: Instance): Hud
 	fill.Parent = track
 	Instance.new("UICorner").Parent = fill
 
-	local status = makeLabel(panel, "Status", UDim2.new(1, -20, 0, 18), UDim2.new(0, 10, 0, 38))
+	local status = makeLabel(panel, "Status", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 38))
 	status.Font = Enum.Font.Gotham
 
 	return { gui = gui, fill = fill, percent = percent, status = status, stroke = stroke }
