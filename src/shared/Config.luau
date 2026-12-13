@@ -3,6 +3,11 @@
 -- goes here, and the server never trusts a value a client reports back.
 
 return table.freeze({
+	-- PLACEHOLDER NAME: the game has no final name yet. Change these two
+	-- lines and the title screen updates everywhere.
+	GAME_NAME = "Astronaut Sim",
+	GAME_TAGLINE = "Life on the purple planet",
+
 	AUTOSAVE_INTERVAL = 60,
 	STARTING_RANK = "Cadet",
 
@@ -85,6 +90,23 @@ return table.freeze({
 			{ Vector2.new(0, 112), Vector2.new(-150, 112) },
 			{ Vector2.new(-150, 112), Vector2.new(-150, -138) },
 		}),
+	}),
+
+	-- The screen players see when they first join. Their character does not
+	-- spawn until they press the button.
+	TitleScreen = table.freeze({
+		-- Set to false to skip the title screen and spawn straight away.
+		ENABLED = true,
+		JOIN_BUTTON_TEXT = "Join the crew",
+	}),
+
+	-- The panel where a new astronaut picks a name and a look. The options
+	-- themselves (colours, hair styles) are in Shared/CharacterOptions.luau.
+	CharacterCreator = table.freeze({
+		ENABLED = true,
+		-- Take off the player's own Roblox hats and hair so the chosen hair
+		-- shows. Clothing is kept.
+		REMOVE_AVATAR_ACCESSORIES = true,
 	}),
 
 	-- Builds a small test station when you play in Studio on a place that

@@ -115,6 +115,29 @@ If the tablet sits oddly in the hand, change `TILT_DEGREES` and
 `src/shared/DailyTasks.luau`: add a task there and tag a part `TaskStation`
 with a `StationId` attribute matching its station to give it a console.
 
+## Try the title screen and character creator
+
+1. Press **Play** as above.
+2. Instead of spawning straight away, you see the game's name over a starry
+   sky and the purple planet, with a **Join the crew** button under it. Your
+   character does not exist yet, so nothing can happen to it.
+3. Press the button. The screen fades and you spawn in the Hab.
+4. A panel slides in on the right and the camera turns to your face. Type a
+   first and last name, then pick a skin tone, hair style (use the arrows),
+   hair colour and eye colour. Each pick shows on your character at once.
+5. Press **Start my mission**. Your new name appears over your head and you
+   can walk again, still holding the tablet.
+
+The game's name is a placeholder: change `GAME_NAME` and `GAME_TAGLINE` at
+the top of `src/shared/Config.luau`. The button text is under `TitleScreen`,
+and `TitleScreen.ENABLED = false` skips the title screen. The colours and hair
+styles players can pick are in `src/shared/CharacterOptions.luau`.
+
+Names go through Roblox's chat filter on the server, as Roblox requires for
+text other players see. **The filter does not block anything in Studio**, so
+test that part in a published game. The look and name last until the player
+leaves; saving them between visits comes with the player-data system.
+
 Edit the `.luau` files here (or pull Claude's changes with `git pull`), and
 Studio updates while Rojo is connected. Build the world (terrain, parts,
 models) in Studio as usual and save the place file; only scripts live here.
