@@ -38,7 +38,8 @@ amount of oxygen, so you have to plan and act efficiently.
 
 ## Build order
 
-1. **Life support (oxygen)**: recommended first. See below.
+1. **Life support (oxygen)**: first version built (OxygenSystem,
+   OxygenController, Studio test area). See below.
 2. **Player data**: save credits, XP and rank so progress persists.
 3. **One training challenge** (for example the EVA pool) to give XP.
 4. **One mission** end to end: board, launch, spacewalk repair, return, reward.
