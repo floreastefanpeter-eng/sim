@@ -1,12 +1,17 @@
 --!strict
--- Puts a chosen look on a character: skin colour, hair made from simple
--- parts, and a drawn face with the chosen eye colour. Runs on the server, so
--- every player sees the same thing.
+-- Puts a chosen look on a character: a classic Roblox face and skin colour
+-- (through a HumanoidDescription), and hair made from simple parts. Runs on
+-- the server, so every player sees the same thing.
 --
--- Hair and face are built from code instead of Roblox catalog items, so they
--- work in any place without asset ids. Sizes are relative to the head, so
--- they fit both R15 and R6 characters. To tweak a style, change the numbers
--- in HAIR_BUILDERS (x = sideways, y = up, z = backwards, in head sizes).
+-- Every astronaut gets the same plain body (classic head, standard arms and
+-- legs, no avatar hats or clothes) so the uniform and the helmet fit
+-- everyone the same way. The player's Roblox avatar is not changed outside
+-- this game.
+--
+-- Hair is built from code instead of catalog items, so it works in any place.
+-- Sizes are relative to the head, so they fit both R15 and R6 characters. To
+-- tweak a style, change the numbers in HAIR_BUILDERS (x = sideways, y = up,
+-- z = backwards, in head sizes).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,7 +21,10 @@ local CharacterOptions = require(Shared:WaitForChild("CharacterOptions"))
 type Looks = CharacterOptions.Looks
 
 local HAIR_MODEL_NAME = "AstronautHair"
-local FACE_GUI_NAME = "AstronautFace"
+-- Remembered on the Humanoid so the description is only re-applied when the
+-- face or skin really changed (applying one takes a moment).
+local APPLIED_FACE_ATTRIBUTE = "AppliedFace"
+local APPLIED_SKIN_ATTRIBUTE = "AppliedSkin"
 
 local Look = {}
 
@@ -95,165 +103,96 @@ local HAIR_BUILDERS: { [string]: (Instance, BasePart, Color3) -> () } = {
 	Bald = function() end,
 }
 
--- Skin ------------------------------------------------------------------------
+-- Body and face ------------------------------------------------------------
 
-local function applySkin(character: Model, color: Color3)
-	-- Replace whatever body colours the avatar came with.
-	for _, child in character:GetChildren() do
-		if child:IsA("BodyColors") then
-			child:Destroy()
-		end
+-- A blank description is the plain Roblox body: classic head, standard
+-- limbs, no accessories, no clothes, default animations.
+local function makeDescription(face: number, skin: Color3, suit: Color3): HumanoidDescription
+	local description = Instance.new("HumanoidDescription")
+	description.Face = face
+	description.HeadColor = skin
+	description.TorsoColor = suit
+	description.LeftArmColor = suit
+	description.RightArmColor = suit
+	description.LeftLegColor = suit
+	description.RightLegColor = suit
+	-- Classic proportions, so the uniform pieces line up on every body.
+	description.BodyTypeScale = 0
+	description.ProportionScale = 0
+	description.HeightScale = 1
+	description.WidthScale = 1
+	description.DepthScale = 1
+	description.HeadScale = 1
+	return description
+end
+
+-- Applies face, skin and the plain body. Yields while Roblox loads the face.
+-- Returns false if it could not be applied (the character left, or Roblox
+-- refused); the old look then stays.
+function Look.applyBody(character: Model, looks: Looks, suitColor: Color3): boolean
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or not character:IsDescendantOf(workspace) then
+		return false
 	end
-	local colors = Instance.new("BodyColors")
-	colors.HeadColor3 = color
-	colors.TorsoColor3 = color
-	colors.LeftArmColor3 = color
-	colors.RightArmColor3 = color
-	colors.LeftLegColor3 = color
-	colors.RightLegColor3 = color
-	colors.Parent = character
-end
-
--- Face ------------------------------------------------------------------------
-
-local function circle(
-	parent: Instance,
-	name: string,
-	color: Color3,
-	size: UDim2,
-	position: UDim2
-): Frame
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.BackgroundColor3 = color
-	frame.BorderSizePixel = 0
-	frame.Size = size
-	frame.Position = position
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0.5, 0)
-	round.Parent = frame
-	frame.Parent = parent
-	return frame
-end
-
-local function eye(parent: Instance, x: number, iris: Color3)
-	local white = circle(
-		parent,
-		"Eye",
-		Color3.fromRGB(250, 250, 250),
-		UDim2.fromScale(0.17, 0.2),
-		UDim2.fromScale(x, 0.43)
-	)
-	circle(white, "Iris", iris, UDim2.fromScale(0.72, 0.72), UDim2.fromScale(0.5, 0.55))
-	local pupil = circle(
-		white,
-		"Pupil",
-		Color3.fromRGB(15, 15, 20),
-		UDim2.fromScale(0.34, 0.34),
-		UDim2.fromScale(0.5, 0.55)
-	)
-	pupil.ZIndex = 2
-	local shine = circle(
-		white,
-		"Shine",
-		Color3.fromRGB(255, 255, 255),
-		UDim2.fromScale(0.2, 0.2),
-		UDim2.fromScale(0.62, 0.4)
-	)
-	shine.ZIndex = 3
-end
-
-local function brow(parent: Instance, x: number, color: Color3, angle: number)
-	local frame = Instance.new("Frame")
-	frame.Name = "Brow"
-	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.BackgroundColor3 = color
-	frame.BorderSizePixel = 0
-	frame.Size = UDim2.fromScale(0.2, 0.045)
-	frame.Position = UDim2.fromScale(x, 0.27)
-	frame.Rotation = angle
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0.5, 0)
-	round.Parent = frame
-	frame.Parent = parent
-end
-
-local function applyFace(head: BasePart, eyeColor: Color3, hairColor: Color3)
-	-- Remove the avatar's own face so the drawn one shows.
-	for _, child in head:GetChildren() do
-		if child:IsA("Decal") and child.Name == "face" then
-			child:Destroy()
-		end
+	local face = CharacterOptions.FACES[looks.face].assetId
+	local skinIndex = looks.skinTone
+	if
+		humanoid:GetAttribute(APPLIED_FACE_ATTRIBUTE) == face
+		and humanoid:GetAttribute(APPLIED_SKIN_ATTRIBUTE) == skinIndex
+	then
+		return true
 	end
-	local old = head:FindFirstChild(FACE_GUI_NAME)
-	if old then
-		old:Destroy()
+	local skin = CharacterOptions.SKIN_TONES[skinIndex].color
+	local description = makeDescription(face, skin, suitColor)
+	local ok, err = pcall(function()
+		humanoid:ApplyDescriptionAsync(description)
+	end)
+	description:Destroy()
+	if not ok then
+		warn(`[Look] Could not apply the look: {err}`)
+		return false
 	end
+	humanoid:SetAttribute(APPLIED_FACE_ATTRIBUTE, face)
+	humanoid:SetAttribute(APPLIED_SKIN_ATTRIBUTE, skinIndex)
+	return true
+end
 
-	local face = Instance.new("SurfaceGui")
-	face.Name = FACE_GUI_NAME
-	face.Face = Enum.NormalId.Front
-	face.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
-	face.CanvasSize = Vector2.new(200, 200)
-	face.LightInfluence = 1
-	face.Brightness = 1
-	face.ClipsDescendants = true
-
-	brow(face, 0.32, hairColor, 6)
-	brow(face, 0.68, hairColor, -6)
-	eye(face, 0.33, eyeColor)
-	eye(face, 0.67, eyeColor)
-
-	-- A small smile: the bottom half of a rounded outline.
-	local clip = Instance.new("Frame")
-	clip.Name = "Mouth"
-	clip.BackgroundTransparency = 1
-	clip.ClipsDescendants = true
-	clip.AnchorPoint = Vector2.new(0.5, 0)
-	clip.Position = UDim2.fromScale(0.5, 0.64)
-	clip.Size = UDim2.fromScale(0.3, 0.09)
-	local smile = Instance.new("Frame")
-	smile.BackgroundTransparency = 1
-	smile.AnchorPoint = Vector2.new(0.5, 0.5)
-	smile.Position = UDim2.fromScale(0.5, 0)
-	smile.Size = UDim2.new(1, -6, 2, -6)
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(70, 35, 35)
-	stroke.Thickness = 3
-	stroke.Parent = smile
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0.5, 0)
-	round.Parent = smile
-	smile.Parent = clip
-	clip.Parent = face
-
-	face.Parent = head
+-- Makes the next applyBody run in full, e.g. after Roblox put the player's
+-- own avatar back on.
+function Look.forget(character: Model)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid:SetAttribute(APPLIED_FACE_ATTRIBUTE, nil)
+		humanoid:SetAttribute(APPLIED_SKIN_ATTRIBUTE, nil)
+	end
 end
 
 -- Public ----------------------------------------------------------------------
 
+-- Takes off avatar items that would cover the uniform or the chosen hair.
+function Look.isAvatarClutter(instance: Instance): boolean
+	return instance:IsA("Accessory")
+		or instance:IsA("Shirt")
+		or instance:IsA("Pants")
+		or instance:IsA("ShirtGraphic")
+end
+
 function Look.removeAvatarAccessories(character: Model)
 	for _, child in character:GetChildren() do
-		if child:IsA("Accessory") then
+		if Look.isAvatarClutter(child) then
 			child:Destroy()
 		end
 	end
 end
 
-function Look.apply(character: Model, looks: Looks)
+-- (Re)builds the hair. Call after applyBody, which can replace the head.
+function Look.applyHair(character: Model, looks: Looks)
 	local head = character:FindFirstChild("Head")
 	if not head or not head:IsA("BasePart") then
 		return
 	end
-
-	local skin = CharacterOptions.SKIN_TONES[looks.skinTone].color
 	local hairColor = CharacterOptions.HAIR_COLORS[looks.hairColor].color
-	local eyeColor = CharacterOptions.EYE_COLORS[looks.eyeColor].color
 	local style = CharacterOptions.HAIR_STYLES[looks.hairStyle].id
-
-	applySkin(character, skin)
-	applyFace(head, eyeColor, hairColor)
 
 	local oldHair = character:FindFirstChild(HAIR_MODEL_NAME)
 	if oldHair then

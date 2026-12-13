@@ -124,14 +124,32 @@ with a `StationId` attribute matching its station to give it a console.
 3. Press the button. The screen fades and you spawn in the Hab.
 4. A panel slides in on the right and the camera turns to your face. Type a
    first and last name, then pick a skin tone, hair style (use the arrows),
-   hair colour and eye colour. Each pick shows on your character at once.
+   hair colour and a face (classic Roblox faces like Smile and Man Face).
+   Each pick shows on your character at once, already in the crew uniform.
 5. Press **Start my mission**. Your new name appears over your head and you
    can walk again, still holding the tablet.
 
 The game's name is a placeholder: change `GAME_NAME` and `GAME_TAGLINE` at
 the top of `src/shared/Config.luau`. The button text is under `TitleScreen`,
 and `TitleScreen.ENABLED = false` skips the title screen. The colours and hair
-styles players can pick are in `src/shared/CharacterOptions.luau`.
+styles players can pick are in `src/shared/CharacterOptions.luau`. To add a
+face, add its catalog number (from the item's link,
+`roblox.com/catalog/<number>/...`) to `FACES` there.
+
+## Try the uniform and the helmet
+
+1. Play and finish the character creator. Your astronaut wears the crew suit:
+   your last name on the chest tape, mission patches, chest comms unit, wrist
+   computer, tool belt, gloves and boots.
+2. Walk out of the base. As you leave the air, the helmet drops onto the neck
+   ring, the life support backpack appears and the helmet lamps switch on. A
+   note at the top says "Helmet sealed".
+3. Walk back in: the helmet lifts off. Other players see yours too.
+
+The suit's colours are at the top of `src/server/Appearance/Uniform.luau`.
+Timings and an on/off switch are under `Uniform` in `src/shared/Config.luau`.
+Every astronaut gets the same plain Roblox body in the game, so the suit fits
+everyone; their real avatar is not changed.
 
 Names go through Roblox's chat filter on the server, as Roblox requires for
 text other players see. **The filter does not block anything in Studio**, so
