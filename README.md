@@ -194,3 +194,33 @@ early.
 - Lint: `selene src`
 
 GitHub Actions runs both on every pull request.
+
+## Crew shop and personal quarters
+
+Everything in the shop is **cosmetic only**: it changes how you look, not how
+the game plays.
+
+- **Shop**: press **B**, click **Shop (B)** on the left, or use the shop kiosk
+  in the research dome. Tabs for uniform colours, helmets, emotes, furniture
+  and room themes. Items cost credits; some are free.
+- **Quarters**: press **H**, click **Quarters (H)**, or use the crew lift in
+  the research dome. Go to your own room, choose who may visit (Everyone,
+  Friends, Only me) and visit crewmates on the same server.
+- **Decorating**: in your own room, open the quarters panel and press
+  **Decorate**. Pick a piece of furniture at the bottom, aim at the floor and
+  click. **R** turns it, click a placed item to move it, **X** puts it away.
+
+The catalogue and prices are in `src/shared/Cosmetics.luau`; the room's size
+and placement rules in `src/shared/RoomLayout.luau`; kiosk positions and
+limits in `Config.Shop` and `Config.Quarters`.
+
+**Selling for Robux** (optional): in the Creator Dashboard, open your game >
+Monetization > Developer Products, create one product per item you want to
+sell, and paste its id into that item's `productId` in `Cosmetics.luau`
+(and its price into `robux`, which is only what the shop shows). The server
+grants the item in `ShopSystem` and only confirms the purchase to Roblox once
+it is saved, so nobody pays twice or loses an item.
+
+Purchases, the room layout, theme and visitor setting are saved with the
+player's data. In a build without saved player data the shop still works
+for testing, gives 500 test credits, and forgets everything on leaving.
