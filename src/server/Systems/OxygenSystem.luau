@@ -131,6 +131,14 @@ function OxygenSystem.setMaxOxygen(player: Player, maxOxygen: number)
 	publish(player, tank, true)
 end
 
+-- Weather (dust storms) makes suits use air faster outside. 1 is normal.
+function OxygenSystem.setDrainMultiplier(multiplier: number)
+	if multiplier ~= multiplier or multiplier < 0 then
+		return
+	end
+	rates.drainPerSecond = OxygenConfig.DRAIN_PER_SECOND * multiplier
+end
+
 function OxygenSystem.refill(player: Player)
 	local tank = tanks[player]
 	if not tank then
