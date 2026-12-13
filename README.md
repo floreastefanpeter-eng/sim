@@ -107,10 +107,10 @@ editing.
 ## Try the crew tablet and daily tasks
 
 1. Press **Play** as above.
-2. Your astronaut holds a crew tablet. Its screen, and the bigger tablet view
-   in the top-left corner, list today's tasks (6 picked from 12). Press **T**
-   (or click, or tap the **Tablet** button on a phone) to hide or show the big
-   view.
+2. You see the base in first person, and your astronaut holds a crew
+   tablet. Press **Q** (or tap the **Tablet** button on a phone) to open the
+   big tablet view in the top-left corner with today's tasks (6 picked from
+   12); press **Q** again to put it away.
 3. Consoles for your next steps have a yellow diamond over them, visible
    through walls so you can find them around the base. Walk up and hold
    **E** to do the job. Some jobs have two steps at two consoles. Jobs in
