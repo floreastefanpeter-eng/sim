@@ -169,7 +169,7 @@ function Decor.holoTable(parent: Instance, position: Vector3, accent: Color3): M
 		position + Vector3.new(0, 3.35, 0),
 		8.4,
 		0.06,
-		accent,
+		Build.glow(accent),
 		Enum.Material.Neon
 	).CastShadow =
 		false
@@ -180,7 +180,7 @@ function Decor.holoTable(parent: Instance, position: Vector3, accent: Color3): M
 		position + Vector3.new(0, 3.48, 0),
 		3,
 		0.06,
-		accent,
+		Build.glow(accent),
 		Enum.Material.Neon
 	).CastShadow =
 		false
@@ -201,7 +201,7 @@ function Decor.holoTable(parent: Instance, position: Vector3, accent: Color3): M
 		"HoloCore",
 		3.4,
 		position + Vector3.new(0, 7.2, 0),
-		accent,
+		Build.glow(accent),
 		Enum.Material.Neon
 	)
 	core.Transparency = 0.75
@@ -216,7 +216,7 @@ function Decor.holoTable(parent: Instance, position: Vector3, accent: Color3): M
 		CFrame.new(position + Vector3.new(0, 7.2, 0))
 			* CFrame.Angles(0, 0, math.rad(90))
 			* CFrame.Angles(math.rad(18), 0, 0),
-		accent,
+		Build.glow(accent),
 		Enum.Material.Neon
 	)
 	ring.Transparency = 0.55
@@ -481,7 +481,15 @@ function Decor.coffeeTable(parent: Instance, position: Vector3): Model
 	Build.column(m, "Stem", position, 1.4, 1, C.graphite)
 	Build.disc(m, "Top", position + Vector3.new(0, 1.6, 0), 5, 0.25, C.glass, Enum.Material.Glass).Transparency =
 		0.3
-	Build.disc(m, "Rim", position + Vector3.new(0, 1.42, 0), 5.1, 0.08, C.mint, Enum.Material.Neon).CastShadow =
+	Build.disc(
+		m,
+		"Rim",
+		position + Vector3.new(0, 1.42, 0),
+		5.1,
+		0.08,
+		Build.glow(C.mint),
+		Enum.Material.Neon
+	).CastShadow =
 		false
 	return m
 end
@@ -729,7 +737,7 @@ function Decor.tree(parent: Instance, position: Vector3): Model
 		position + Vector3.new(0, 0.25, 0),
 		12.3,
 		0.1,
-		C.mint,
+		Build.glow(C.mint),
 		Enum.Material.Neon
 	).CastShadow =
 		false
@@ -797,7 +805,7 @@ function Decor.waterTank(parent: Instance, position: Vector3): Model
 		position + Vector3.new(0, 1, -2.05),
 		5,
 		0.5,
-		Color3.fromRGB(90, 200, 255),
+		Build.glow(Color3.fromRGB(90, 200, 255)),
 		Enum.Material.Neon
 	)
 	sight.Transparency = 0.3
@@ -848,7 +856,7 @@ function Decor.evaSuit(parent: Instance, cf: CFrame): Model
 		cf.Position + Vector3.new(0, 0.32, 0),
 		3.6,
 		0.06,
-		C.cyan,
+		Build.glow(C.cyan),
 		Enum.Material.Neon
 	).CastShadow =
 		false
