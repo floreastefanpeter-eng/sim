@@ -12,8 +12,10 @@
 --
 -- Every astronaut also wears the crew uniform (Appearance/Uniform.luau), with
 -- their last name on the name tape. The chosen look and the uniform are put
--- back on after every respawn. They are kept for this session only; saving
--- them between sessions will come with player data.
+-- back on after every respawn. Name and look are saved (PlayerData), so a
+-- returning astronaut skips the creator. The rank shows on the shoulder
+-- boards and before the name above the head ("CDT Ana Pop"), and is redrawn
+-- when the player ranks up.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,11 +24,14 @@ local TextService = game:GetService("TextService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config")) :: any
 local CharacterOptions = require(Shared:WaitForChild("CharacterOptions"))
+local Ranks = require(Shared:WaitForChild("Ranks"))
+local Types = require(Shared:WaitForChild("Types"))
 local Log = require(Shared:WaitForChild("Util"):WaitForChild("Log")) :: any
 
 local Appearance = script.Parent.Parent:WaitForChild("Appearance")
 local Look = require(Appearance:WaitForChild("Look"))
 local Uniform = require(Appearance:WaitForChild("Uniform"))
+local PlayerData = require(script.Parent.Parent:WaitForChild("Data"):WaitForChild("PlayerData"))
 
 type Looks = CharacterOptions.Looks
 
@@ -46,6 +51,8 @@ type Profile = {
 -- Small limits so a client can't flood the server.
 local PREVIEW_MIN_INTERVAL = 0.08
 local SAVE_MIN_INTERVAL = 1.5
+-- Set once a returning player's saved name and look are back on.
+local APPEARANCE_LOADED_ATTRIBUTE = "AppearanceLoaded"
 
 local AppearanceSystem = {}
 
@@ -62,6 +69,31 @@ local function getRemotesFolder(): Folder
 	folder.Name = CharacterOptions.REMOTES_FOLDER
 	folder.Parent = ReplicatedStorage
 	return folder
+end
+
+local function rankIndex(player: Player): number
+	local value = player:GetAttribute(Ranks.RANK_INDEX_ATTRIBUTE)
+	return if typeof(value) == "number" then value else 1
+end
+
+-- Shoulder boards and the name above the head. Cheap, so it runs again on
+-- every rank change without rebuilding the whole uniform.
+local function applyRank(player: Player)
+	local profile = profiles[player]
+	local character = player.Character
+	if not profile or not character then
+		return
+	end
+	local rank = Ranks.get(rankIndex(player))
+	if Config.Uniform.ENABLED then
+		Uniform.setRank(character, rank)
+	end
+	local first, last = profile.firstName, profile.lastName
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and first and last then
+		-- The name shown above the head, for everyone.
+		humanoid.DisplayName = `{rank.short} {first} {last}`
+	end
 end
 
 local function applyOnce(player: Player)
@@ -85,12 +117,7 @@ local function applyOnce(player: Player)
 	if Config.Uniform.ENABLED then
 		Uniform.build(character, profile.lastName or player.DisplayName)
 	end
-	local first, last = profile.firstName, profile.lastName
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid and first and last then
-		-- The name shown above the head, for everyone.
-		humanoid.DisplayName = `{first} {last}`
-	end
+	applyRank(player)
 end
 
 -- Puts the look, hair and uniform on the player's current character.
@@ -202,6 +229,13 @@ local function onSave(
 	profile.looks = looks
 	profile.firstName = cleanFirst
 	profile.lastName = cleanLast
+	local data = PlayerData.get(player)
+	if data then
+		data.firstName = cleanFirst
+		data.lastName = cleanLast
+		data.looks = looks
+		PlayerData.markDirty(player)
+	end
 	player:SetAttribute(CharacterOptions.FIRST_NAME_ATTRIBUTE, cleanFirst)
 	player:SetAttribute(CharacterOptions.LAST_NAME_ATTRIBUTE, cleanLast)
 	player:SetAttribute(CharacterOptions.SAVED_ATTRIBUTE, true)
@@ -248,6 +282,9 @@ local function onPlayerAdded(player: Player)
 		applyAgain = false,
 	}
 	player:SetAttribute(CharacterOptions.SAVED_ATTRIBUTE, not Config.CharacterCreator.ENABLED)
+	player:GetAttributeChangedSignal(Ranks.RANK_INDEX_ATTRIBUTE):Connect(function()
+		applyRank(player)
+	end)
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(player, character)
 	end)
@@ -259,6 +296,47 @@ local function onPlayerAdded(player: Player)
 	if player.Character then
 		task.spawn(onCharacterAdded, player, player.Character)
 	end
+end
+
+-- A returning astronaut: put their saved name and look back.
+local function restoreSaved(player: Player, data: Types.SaveData)
+	local profile = profiles[player]
+	local looks = CharacterOptions.sanitizeLooks(data.looks)
+	local first, last = data.firstName, data.lastName
+	if not profile or not looks or not first or not last then
+		return
+	end
+	-- Saved names passed the filter once; check again, as its rules change.
+	-- If the filter can't be reached, the saved name is kept.
+	local firstOk, firstFailed = filterName(player, first)
+	local lastOk, lastFailed = filterName(player, last)
+	if (not firstOk and not firstFailed) or (not lastOk and not lastFailed) then
+		Log.info("AppearanceSystem", `{player.Name}'s saved name no longer passes the filter`)
+		return
+	end
+	if player.Parent ~= Players or profiles[player] ~= profile then
+		return
+	end
+	profile.looks = looks
+	profile.firstName = first
+	profile.lastName = last
+	player:SetAttribute(CharacterOptions.FIRST_NAME_ATTRIBUTE, first)
+	player:SetAttribute(CharacterOptions.LAST_NAME_ATTRIBUTE, last)
+	player:SetAttribute(CharacterOptions.SAVED_ATTRIBUTE, true)
+	task.spawn(applyToCharacter, player)
+end
+
+local function onDataLoaded(player: Player, data: Types.SaveData)
+	onPlayerAdded(player)
+	local ok, err = pcall(function()
+		restoreSaved(player, data)
+	end)
+	if not ok then
+		Log.warn("AppearanceSystem", `Could not restore {player.Name}'s look: {err}`)
+	end
+	-- JoinSystem waits for this before spawning, so the creator knows
+	-- whether this astronaut already has a name.
+	player:SetAttribute(APPEARANCE_LOADED_ATTRIBUTE, true)
 end
 
 function AppearanceSystem.init()
@@ -280,6 +358,7 @@ function AppearanceSystem.start()
 	saveRemote.OnServerInvoke = onSave
 
 	Players.PlayerAdded:Connect(onPlayerAdded)
+	PlayerData.onLoaded(onDataLoaded)
 	Players.PlayerRemoving:Connect(function(player)
 		profiles[player] = nil
 	end)

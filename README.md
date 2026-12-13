@@ -162,8 +162,36 @@ everyone; their real avatar is not changed.
 
 Names go through Roblox's chat filter on the server, as Roblox requires for
 text other players see. **The filter does not block anything in Studio**, so
-test that part in a published game. The look and name last until the player
-leaves; saving them between visits comes with the player-data system.
+test that part in a published game. The look and name are saved, so a
+returning player skips the creator (see "Try saving" below).
+
+## Try saving, ranks and daily rewards
+
+Saving uses Roblox DataStores, which Studio can only reach for a published
+game with API access switched on:
+
+1. **File > Publish to Roblox** (once), then **Home > Game Settings >
+   Security** and turn on **Enable Studio Access to API Services**. Without
+   it the game still runs in Studio, but nothing is saved and a note under
+   the rank panel says so.
+2. Play, make your astronaut and do a task or two on the tablet. Each
+   finished task gives XP and credits: a "+25 XP +10 credits" note slides in
+   at the top right. Finishing every task of the day gives a bonus.
+3. The panel at the top right shows your rank, a bar to the next rank and
+   your credits. Ranks go Cadet, Specialist, Astronaut, Senior Astronaut,
+   Lieutenant, Lieutenant Commander, Commander. Your rank shows on the
+   uniform's shoulder boards (silver stripes, then gold) and before your
+   name above your head, e.g. "CDT Ana Pop".
+4. The daily supply drop opens by itself the first time each day. Claim it
+   for credits and XP; coming back the next day raises your streak and the
+   drop, up to day 7. Missing a day starts again at day 1. Press **G** (or
+   the button with the red dot next to the rank panel) to open it again.
+5. Stop and play again: your name, look, rank, credits, streak and today's
+   task progress are all still there.
+
+Rewards, rank names and XP steps: `Progression` and `DailyReward` in
+`src/shared/Config.luau`, and `src/shared/Ranks.luau`. How saving works and
+how other systems use it: `docs/player-data.md`.
 
 Edit the `.luau` files here (or pull Claude's changes with `git pull`), and
 Studio updates while Rojo is connected. Build the world (terrain, parts,
