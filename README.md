@@ -55,6 +55,25 @@ You need: Roblox Studio, Git, and a terminal.
 
    If you see those lines, the setup works.
 
+## Try life support (oxygen)
+
+1. Start from a new **Baseplate** place, run `rojo serve` and connect as
+   above.
+2. Press **Play**. A small grey "HAB MODULE" room appears around the spawn,
+   and an oxygen bar appears at the bottom of the screen.
+3. Inside the room the air is fine (faint blue box). Walk out of the door:
+   the bar drains (a full tank lasts 50 seconds).
+4. Below 25% the bar turns red and flashes. At 0% you start losing health.
+5. Walk back inside to refill, or go to the green **O2** station straight out
+   of the door and hold **E** to refill on the spot.
+
+The test room is only built in Studio, and only when the place has no
+`Pressurised` parts. To make your own safe room: add an invisible,
+non-colliding part that covers it, and give it the tag `Pressurised` (select
+the part, then Properties > Tags, or the Tag Editor in the View tab). Give any
+part the tag `OxygenStation` to turn it into a refill station. All rates are
+in `src/shared/Config.luau` under `Oxygen`.
+
 Edit the `.luau` files here (or pull Claude's changes with `git pull`), and
 Studio updates while Rojo is connected. Build the world (terrain, parts,
 models) in Studio as usual and save the place file; only scripts live here.
