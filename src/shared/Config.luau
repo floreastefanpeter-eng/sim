@@ -180,6 +180,39 @@ return table.freeze({
 		SPAWN_GRACE_SECONDS = 0.75,
 	}),
 
+	-- The cosmetic shop (catalogue and prices in Shared/Cosmetics.luau).
+	-- Open it with SHOP_KEY, the Shop button, or the shop kiosk in the base.
+	Shop = table.freeze({
+		SHOP_KEY = Enum.KeyCode.B,
+		-- Where the shop kiosk stands (floor point, facing the dome centre).
+		KIOSK_POSITION = Vector3.new(14, 1, 12),
+		-- Until saved credits exist, every astronaut gets this many credits
+		-- to try the shop with (session only). Set to 0 to turn it off.
+		STUB_STARTING_CREDITS = 500,
+		-- Seconds between two shop requests from one player.
+		REQUEST_COOLDOWN = 0.15,
+	}),
+
+	-- Crew quarters: a room each astronaut decorates and can show friends.
+	-- Rooms are built high above the base when first needed and removed when
+	-- their owner leaves the server. The room's shape is in
+	-- Shared/RoomLayout.luau.
+	Quarters = table.freeze({
+		QUARTERS_KEY = Enum.KeyCode.H,
+		-- Where the quarters lift stands in the base.
+		LIFT_POSITION = Vector3.new(-14, 1, 12),
+		-- Where the first room is built, and the gap between rooms.
+		ORIGIN = Vector3.new(0, 700, 2000),
+		SPACING = 60,
+		-- How many pieces of furniture fit in one room, and how many copies of
+		-- one piece you may place.
+		MAX_ITEMS = 40,
+		MAX_COPIES = 4,
+		-- Who may visit when nobody has chosen yet: "Everyone", "Friends" or
+		-- "Private".
+		DEFAULT_ACCESS = "Friends",
+	}),
+
 	-- Builds a small test station when you play in Studio on a place that
 	-- has no Pressurised parts yet and the planet base is turned off
 	-- (World.BUILD_PLANET_BASE = false). Never runs in a live server.
