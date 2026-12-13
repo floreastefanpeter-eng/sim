@@ -326,10 +326,10 @@ function LaserRifleController.init() end
 function LaserRifleController.start()
 	task.spawn(function()
 		local remotes = ReplicatedStorage:WaitForChild(RangeConfig.REMOTES_FOLDER)
-		local fire = remotes:WaitForChild(RangeConfig.FIRE_REMOTE)
+		local fireInstance = remotes:WaitForChild(RangeConfig.FIRE_REMOTE)
 		local fired = remotes:WaitForChild(RangeConfig.FIRED_REMOTE)
-		if fire:IsA("RemoteEvent") then
-			fireRemote = fire
+		if fireInstance:IsA("RemoteEvent") then
+			fireRemote = fireInstance
 		end
 		if fired:IsA("RemoteEvent") then
 			fired.OnClientEvent:Connect(function(shooter: unknown, from: unknown, to: unknown)
