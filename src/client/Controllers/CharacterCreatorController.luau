@@ -130,7 +130,7 @@ local function swatchRow(
 )
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, 0, 0, 0)
+	row.Size = UDim2.fromScale(1, 0)
 	row.AutomaticSize = Enum.AutomaticSize.Y
 	local grid = Instance.new("UIGridLayout")
 	grid.CellSize = UDim2.fromOffset(34, 34)
