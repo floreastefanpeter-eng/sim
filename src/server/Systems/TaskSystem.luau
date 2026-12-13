@@ -11,8 +11,9 @@
 --   the client tablet reads.
 -- * When a new day starts, everyone gets a fresh list.
 --
--- Progress lasts while the player is in the server. Saving it across
--- sessions comes with the player-data system.
+-- Today's progress is saved (PlayerData, data.tasks), so leaving and coming
+-- back the same day keeps it. Each finished task gives XP and credits, and
+-- finishing them all gives a bonus (Config.Progression).
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -23,6 +24,10 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config")) :: any
 local DailyTasks = require(Shared:WaitForChild("DailyTasks"))
 local Log = require(Shared:WaitForChild("Util"):WaitForChild("Log")) :: any
+
+local Data = script.Parent.Parent:WaitForChild("Data")
+local PlayerData = require(Data:WaitForChild("PlayerData"))
+local Progression = require(Data:WaitForChild("Progression"))
 
 type DailyState = DailyTasks.DailyState
 
@@ -44,15 +49,48 @@ local function publish(player: Player, state: DailyState)
 	player:SetAttribute(TaskConfig.STATE_ATTRIBUTE, HttpService:JSONEncode(state))
 end
 
+-- Today's list: the saved one if it is from today, otherwise a fresh one.
+-- The state table is the one in the save, so progress is saved with it.
 local function assignToday(player: Player): DailyState
 	local day = currentDay()
-	local state: DailyState = {
-		day = day,
-		tasks = DailyTasks.pick(day, player.UserId, TaskConfig.DAILY_COUNT),
-	}
+	local data = PlayerData.get(player)
+	local saved = if data then DailyTasks.parse(data.tasks) else nil
+	local state: DailyState
+	if saved and saved.day == day and #saved.tasks > 0 then
+		state = saved
+	else
+		state = {
+			day = day,
+			tasks = DailyTasks.pick(day, player.UserId, TaskConfig.DAILY_COUNT),
+		}
+	end
+	if data then
+		data.tasks = state
+		PlayerData.markDirty(player)
+	end
 	states[player] = state
 	publish(player, state)
 	return state
+end
+
+local function rewardFinished(player: Player, def: DailyTasks.TaskDef, state: DailyState)
+	local Rewards = Config.Progression
+	local data = PlayerData.get(player)
+	if data then
+		data.stats.tasksCompleted += 1
+	end
+	Progression.award(player, {
+		xp = Rewards.TASK_XP,
+		credits = Rewards.TASK_CREDITS,
+		reason = def.name,
+	})
+	if DailyTasks.countDone(state) == #state.tasks then
+		Progression.award(player, {
+			xp = Rewards.ALL_TASKS_XP,
+			credits = Rewards.ALL_TASKS_CREDITS,
+			reason = "All of today's tasks done!",
+		})
+	end
 end
 
 local function getAliveRoot(player: Player): BasePart?
@@ -113,8 +151,10 @@ local function onStationUsed(player: Player, station: BasePart)
 			if progress.done == stepIndex - 1 then
 				progress.done = stepIndex
 				publish(player, state)
+				PlayerData.markDirty(player)
 				if DailyTasks.isDone(progress) then
 					Log.info("TaskSystem", `{player.Name} finished "{def.name}"`)
+					rewardFinished(player, def, state)
 				end
 			end
 			return
@@ -183,6 +223,12 @@ function TaskSystem.start()
 	end
 
 	Players.PlayerAdded:Connect(assignToday)
+	-- Swap in the saved list once the save has loaded.
+	PlayerData.onLoaded(function(player: Player)
+		if player.Parent == Players then
+			assignToday(player)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		states[player] = nil
 	end)

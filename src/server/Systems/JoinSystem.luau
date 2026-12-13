@@ -18,6 +18,13 @@ local Config = require(Shared:WaitForChild("Config")) :: any
 local CharacterOptions = require(Shared:WaitForChild("CharacterOptions"))
 local Log = require(Shared:WaitForChild("Util"):WaitForChild("Log")) :: any
 
+local PlayerData = require(script.Parent.Parent:WaitForChild("Data"):WaitForChild("PlayerData"))
+
+-- Set by AppearanceSystem once a saved name and look are back on.
+local APPEARANCE_LOADED_ATTRIBUTE = "AppearanceLoaded"
+-- Longest a join waits for the save before spawning anyway.
+local LOAD_WAIT_SECONDS = 20
+
 local JoinSystem = {}
 
 local joined: { [Player]: boolean } = {}
@@ -83,6 +90,20 @@ local function join(player: Player)
 	end
 	Log.info("JoinSystem", `{player.Name} pressed join`)
 	joined[player] = true
+	-- Spawn only once the save is in, so a returning astronaut keeps their
+	-- name and look and skips the character creator.
+	PlayerData.waitFor(player, LOAD_WAIT_SECONDS)
+	local limit = os.clock() + 8
+	while
+		player.Parent == Players
+		and player:GetAttribute(APPEARANCE_LOADED_ATTRIBUTE) ~= true
+		and os.clock() < limit
+	do
+		task.wait(0.1)
+	end
+	if player.Parent ~= Players then
+		return
+	end
 	player:SetAttribute(CharacterOptions.JOINED_ATTRIBUTE, true)
 	spawnCharacter(player)
 end

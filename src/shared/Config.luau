@@ -8,8 +8,57 @@ return table.freeze({
 	GAME_NAME = "Astronaut Sim",
 	GAME_TAGLINE = "Life on the purple planet",
 
-	AUTOSAVE_INTERVAL = 60,
-	STARTING_RANK = "Cadet",
+	-- Saving progress between visits (src/server/Data/PlayerData.luau).
+	Data = table.freeze({
+		-- The DataStore everything is saved in. Changing the name starts
+		-- everyone from scratch, so only do it on purpose.
+		STORE_NAME = "AstronautSim_PlayerData_v1",
+		-- Seconds between automatic saves while a player is in the game.
+		AUTOSAVE_SECONDS = 90,
+		-- A server that crashed may leave a player's save "locked". After
+		-- this many seconds without a save the lock counts as stale and the
+		-- next server takes it over.
+		LOCK_EXPIRE_SECONDS = 600,
+		-- How long a joining player waits for another server to let go of
+		-- their save (e.g. right after switching servers).
+		LOCK_WAIT_SECONDS = 24,
+		-- In Studio without "Enable Studio Access to API Services", play
+		-- without saving instead of failing. Live servers always save.
+		STUDIO_PLAY_WITHOUT_SAVING = true,
+	}),
+
+	-- XP, ranks and credits. The ranks themselves are in Shared/Ranks.luau.
+	Progression = table.freeze({
+		-- For each finished daily task.
+		TASK_XP = 25,
+		TASK_CREDITS = 10,
+		-- Bonus for finishing every task of the day.
+		ALL_TASKS_XP = 100,
+		ALL_TASKS_CREDITS = 50,
+		-- Most credits one player can hold.
+		MAX_CREDITS = 1000000000,
+		-- What a new astronaut starts with.
+		STARTING_CREDITS = 100,
+	}),
+
+	-- The daily login reward. Claim once per day (the same day as the daily
+	-- tasks, Config.Tasks.DAY_LENGTH_SECONDS). Coming back the next day
+	-- raises the streak; missing a day starts again from day 1. After the
+	-- last day the cycle starts over, keeping the streak count.
+	DailyReward = table.freeze({
+		ENABLED = true,
+		REWARDS = table.freeze({
+			table.freeze({ credits = 50, xp = 10 }),
+			table.freeze({ credits = 75, xp = 15 }),
+			table.freeze({ credits = 100, xp = 20 }),
+			table.freeze({ credits = 125, xp = 25 }),
+			table.freeze({ credits = 150, xp = 30 }),
+			table.freeze({ credits = 200, xp = 40 }),
+			table.freeze({ credits = 400, xp = 75 }),
+		}),
+		-- Open the reward panel by itself when a reward is waiting.
+		AUTO_OPEN = true,
+	}),
 
 	-- Life support. Oxygen is a number from 0 to MaxOxygen, owned by the
 	-- server. Rates are per second.

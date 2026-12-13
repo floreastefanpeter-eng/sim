@@ -21,8 +21,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config")) :: any
+local Ranks = require(Shared:WaitForChild("Ranks"))
 
 local UNIFORM_MODEL_NAME = "AstronautUniform"
+local RANK_MODEL_NAME = "RankInsignia"
 
 -- Palette. Change these to recolour every suit.
 local SUIT = Color3.fromRGB(226, 229, 236)
@@ -720,6 +722,67 @@ local function buildEvaKit(kit: Model, character: Model)
 	end
 end
 
+-- Rank insignia --------------------------------------------------------------------
+
+-- Shoulder boards on top of both shoulders, with the rank's stripes at the
+-- outer end, and a small rank tab under the name tape.
+local function buildRank(model: Model, character: Model, rank: Ranks.Rank)
+	local chest = findRegion(character, "UpperTorso")
+	if not chest then
+		return
+	end
+	local GOLD = Color3.fromRGB(255, 196, 60)
+	for _, sign in { -1, 1 } do
+		if rank.goldEdge then
+			piece(model, chest, Vector3.new(0.27, 0.03, 0.68), Vector3.new(sign * 0.36, 0.512, 0), {
+				color = GOLD,
+				material = Enum.Material.Metal,
+				name = "BoardEdge",
+			})
+		end
+		piece(model, chest, Vector3.new(0.24, 0.035, 0.62), Vector3.new(sign * 0.36, 0.518, 0), {
+			color = PANEL,
+			name = "ShoulderBoard",
+		})
+		-- Button at the neck end.
+		piece(model, chest, Vector3.new(0.05, 0.02, 0.05), Vector3.new(sign * 0.27, 0.54, 0), {
+			color = METAL,
+			material = Enum.Material.Metal,
+			shape = "Cylinder",
+		})
+		for i = 1, rank.stripes do
+			piece(
+				model,
+				chest,
+				Vector3.new(0.028, 0.012, 0.56),
+				Vector3.new(sign * (0.445 - (i - 1) * 0.048), 0.54, 0),
+				{
+					color = rank.stripeColor,
+					material = Enum.Material.Neon,
+					name = "RankStripe",
+				}
+			)
+		end
+	end
+	patch(
+		model,
+		chest,
+		Vector3.new(0.2, 0.075, 0.02),
+		Vector3.new(0.25, 0.085, -0.51),
+		Enum.NormalId.Front,
+		function(gui)
+			local tab = frame(gui, PANEL, UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5))
+			label(
+				tab,
+				rank.short,
+				rank.stripeColor,
+				UDim2.fromScale(0.9, 0.8),
+				UDim2.fromScale(0.5, 0.5)
+			)
+		end
+	)
+end
+
 -- Public ------------------------------------------------------------------------------
 
 -- The suit colour Look.applyBody paints the body with under the pieces.
@@ -748,6 +811,19 @@ function Uniform.build(character: Model, name: string)
 	kit.Name = Config.Uniform.EVA_KIT_NAME
 	buildEvaKit(kit, character)
 	kit.Parent = character
+end
+
+-- (Re)builds the rank insignia: shoulder boards and the rank tab. Call
+-- after build, and again whenever the rank changes.
+function Uniform.setRank(character: Model, rank: Ranks.Rank)
+	local old = character:FindFirstChild(RANK_MODEL_NAME)
+	if old then
+		old:Destroy()
+	end
+	local model = Instance.new("Model")
+	model.Name = RANK_MODEL_NAME
+	buildRank(model, character, rank)
+	model.Parent = character
 end
 
 return Uniform
