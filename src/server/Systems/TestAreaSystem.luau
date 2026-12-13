@@ -5,8 +5,10 @@
 --   * a closed room with a doorway, centred on the spawn, filled with an
 --     invisible "Pressurised" box (oxygen refills inside)
 --   * an oxygen refill station out on the open ground
+--   * a row of task consoles (one per daily-task step) in front of the room
 --
--- It only runs in Studio, only when Config.BUILD_TEST_AREA_IN_STUDIO is true,
+-- It only runs in Studio, only when Config.BUILD_TEST_AREA_IN_STUDIO is true
+-- and the planet base (Config.World.BUILD_PLANET_BASE) is turned off,
 -- and only when the place has no Pressurised parts yet. Once you build your
 -- own station and tag it, this stops building and gets out of the way.
 
@@ -16,9 +18,11 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config")) :: any
+local DailyTasks = require(Shared:WaitForChild("DailyTasks"))
 local Log = require(Shared:WaitForChild("Util"):WaitForChild("Log")) :: any
 
 local OxygenConfig = Config.Oxygen
+local TaskConfig = Config.Tasks
 
 -- Room size inside the walls, in studs.
 local ROOM_WIDTH = 32
@@ -28,6 +32,10 @@ local DOOR_WIDTH = 8
 local DOOR_HEIGHT = 10
 -- How far from the room's centre the refill station stands.
 local STATION_DISTANCE = 60
+-- How far in front of the room the row of task consoles stands, and the gap
+-- between consoles.
+local CONSOLE_DISTANCE = 32
+local CONSOLE_SPACING = 7
 
 local TestAreaSystem = {}
 
@@ -204,6 +212,26 @@ local function build()
 	glow.Material = Enum.Material.Neon
 	CollectionService:AddTag(station, OxygenConfig.REFILL_STATION_TAG)
 
+	-- One console per daily-task step, in a row in front of the door.
+	local stations = DailyTasks.allStations()
+	local startX = -(#stations - 1) * CONSOLE_SPACING / 2
+	for index, stationId in stations do
+		local def, stepIndex = DailyTasks.forStation(stationId)
+		local console = makePart(
+			model,
+			`Console_{stationId}`,
+			Vector3.new(3, 4, 2),
+			Vector3.new(startX + (index - 1) * CONSOLE_SPACING, groundY + 2, CONSOLE_DISTANCE),
+			Color3.fromRGB(70, 80, 110)
+		)
+		console:SetAttribute(TaskConfig.STATION_ID_ATTRIBUTE, stationId)
+		CollectionService:AddTag(console, TaskConfig.STATION_TAG)
+		if def and stepIndex then
+			-- The Front face (-Z) looks back towards the room.
+			addSign(console, Enum.NormalId.Front, def.steps[stepIndex].action, Color3.new(1, 1, 1))
+		end
+	end
+
 	if not hasSpawn() then
 		local spawn = Instance.new("SpawnLocation")
 		spawn.Anchored = true
@@ -215,12 +243,16 @@ local function build()
 	model.Parent = workspace
 	Log.info(
 		"TestAreaSystem",
-		"Built the oxygen test area. Walk out of the door to lose air; walk back in or use the O2 station to refill."
+		"Built the test area. Walk out of the door to lose air; walk back in or use the O2 station to refill. Task consoles stand in a row outside the door."
 	)
 end
 
 function TestAreaSystem.init()
-	if not RunService:IsStudio() or not Config.BUILD_TEST_AREA_IN_STUDIO then
+	if
+		not RunService:IsStudio()
+		or not Config.BUILD_TEST_AREA_IN_STUDIO
+		or Config.World.BUILD_PLANET_BASE
+	then
 		return
 	end
 	if #CollectionService:GetTagged(OxygenConfig.PRESSURISED_TAG) > 0 then

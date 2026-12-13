@@ -74,6 +74,47 @@ the part, then Properties > Tags, or the Tag Editor in the View tab). Give any
 part the tag `OxygenStation` to turn it into a refill station. All rates are
 in `src/shared/Config.luau` under `Oxygen`.
 
+## Try the planet base
+
+1. Same as above: Baseplate place, `rojo serve`, connect, press **Play**.
+2. You spawn inside the **Hab**, the middle module of a base on a purple,
+   rocky planet under a hard white sun. The grey baseplate is removed while
+   you play (your saved place is not changed). The terrain fills in around
+   the base during the first few seconds.
+3. Corridors lead to **Command**, **Med Lab**, **Life Support** and the
+   **Power Room**; all of them have air. The **Airlock** (south) and the
+   **Rover Bay** (south-west) have none, so oxygen drains there.
+4. Outside, dark trails lead to the **Solar Field**, the **Comms Mast** and
+   the **Drill Site**. Each has a green O2 station for a refill. Gravity is
+   lower than Earth's, so jumps go higher.
+
+The base, terrain and lighting are all built by code in `src/server/World`
+each time the server starts, because Rojo syncs scripts, not terrain. Numbers
+to play with are under `World` in `src/shared/Config.luau` (seed, map size,
+gravity, where the outdoor sites go). Set `BUILD_PLANET_BASE = false` to go
+back to the small test room. You only see the base in Play mode, not while
+editing.
+
+## Try the crew tablet and daily tasks
+
+1. Press **Play** as above.
+2. Your astronaut holds a crew tablet. Its screen, and the bigger tablet view
+   in the top-left corner, list today's tasks (6 picked from 12). Press **T**
+   (or click, or tap the **Tablet** button on a phone) to hide or show the big
+   view.
+3. Consoles for your next steps have a yellow diamond over them, visible
+   through walls so you can find them around the base. Walk up and hold
+   **E** to do the job. Some jobs have two steps at two consoles. Jobs in
+   orange on the tablet are somewhere without air: watch your oxygen.
+4. Finished jobs get a green tick and are crossed out. Tasks reset every day
+   at midnight UTC. To test a reset, set `DAY_LENGTH_SECONDS` in
+   `src/shared/Config.luau` (under `Tasks`) to `120`.
+
+If the tablet sits oddly in the hand, change `TILT_DEGREES` and
+`FORWARD_OFFSET` under `Tablet` in the same file. The task list lives in
+`src/shared/DailyTasks.luau`: add a task there and tag a part `TaskStation`
+with a `StationId` attribute matching its station to give it a console.
+
 Edit the `.luau` files here (or pull Claude's changes with `git pull`), and
 Studio updates while Rojo is connected. Build the world (terrain, parts,
 models) in Studio as usual and save the place file; only scripts live here.

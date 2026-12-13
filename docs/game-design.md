@@ -40,6 +40,10 @@ amount of oxygen, so you have to plan and act efficiently.
 
 1. **Life support (oxygen)**: first version built (OxygenSystem,
    OxygenController, Studio test area). See below.
+   **Crew tablet and daily tasks**: built (TaskSystem, TabletSystem,
+   TabletController). Short base-maintenance jobs at consoles, reset daily.
+   **Planet base**: built (WorldSystem, src/server/World). A base of
+   pressurised modules on a purple rock planet, with outdoor work sites.
 2. **Player data**: save credits, XP and rank so progress persists.
 3. **One training challenge** (for example the EVA pool) to give XP.
 4. **One mission** end to end: board, launch, spacewalk repair, return, reward.
@@ -64,6 +68,14 @@ First version:
 
 Done when: you can walk out of a pressurised room on a baseplate, watch the
 bar drain, get the warning, and walk back in to refill.
+
+## Setting
+
+The base sits on an isolated purple, rocky planet light years from Earth: no
+vegetation, thin violet air, a bright white sun and lower gravity. The hab
+is the hub; Command, Med Lab, Life Support and the Power Room connect to it
+by pressurised corridors. The airlock and rover bay lead outside to the
+solar field, comms mast and drill site, where daily tasks cost oxygen.
 
 ## Open questions for later
 

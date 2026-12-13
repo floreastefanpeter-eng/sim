@@ -30,7 +30,65 @@ return table.freeze({
 		REFILL_STATION_RANGE = 12,
 	}),
 
+	-- Daily tasks shown on the crew tablet. The task list itself is in
+	-- Shared/DailyTasks.luau.
+	Tasks = table.freeze({
+		-- How many tasks each astronaut gets per day, picked from the catalogue.
+		DAILY_COUNT = 6,
+		-- Length of a "day" in seconds. Tasks reset when a new day starts
+		-- (midnight UTC with the default). Set to e.g. 120 to test resets.
+		DAY_LENGTH_SECONDS = 86400,
+		-- Tag a part with STATION_TAG and give it a StationId attribute (one of
+		-- the station ids in DailyTasks.luau) to make it a task console.
+		STATION_TAG = "TaskStation",
+		STATION_ID_ATTRIBUTE = "StationId",
+		-- How close (studs) a player must be to work on a console.
+		USE_RANGE = 10,
+		-- Player attributes the server publishes and the tablet reads.
+		STATE_ATTRIBUTE = "DailyTasks",
+	}),
+
+	-- The crew tablet every astronaut holds.
+	Tablet = table.freeze({
+		-- Where the tablet sits in the hand. If it looks wrong in your game,
+		-- change these two numbers: tilt (degrees) and how far forward it sits.
+		TILT_DEGREES = 55,
+		FORWARD_OFFSET = 0.45,
+		-- Key that opens and closes the big tablet view.
+		TOGGLE_KEY = Enum.KeyCode.T,
+	}),
+
+	-- The planet and the base. Built from code when the server starts (see
+	-- src/server/World). Set BUILD_PLANET_BASE to false to build your own map
+	-- in Studio instead; the base is also skipped if the place already has a
+	-- model called "PlanetBase" in Workspace.
+	World = table.freeze({
+		BUILD_PLANET_BASE = true,
+		-- Change the seed for a different landscape.
+		SEED = 4242,
+		-- The map is a square this many studs from the centre to each edge.
+		MAP_HALF_SIZE = 640,
+		-- The ground is flat within this distance of the base's centre.
+		FLAT_RADIUS = 240,
+		-- Roblox default is 196.2. Lower gravity sells "another planet".
+		GRAVITY = 120,
+		-- Where the outdoor work sites stand (X, Z).
+		SITES = table.freeze({
+			SolarField = Vector2.new(0, 175),
+			CommsMast = Vector2.new(-150, -150),
+			DrillSite = Vector2.new(160, 140),
+		}),
+		-- Dark trails on the ground between the base and the sites.
+		PATHS = table.freeze({
+			{ Vector2.new(0, 90), Vector2.new(0, 145) },
+			{ Vector2.new(0, 112), Vector2.new(150, 132) },
+			{ Vector2.new(0, 112), Vector2.new(-150, 112) },
+			{ Vector2.new(-150, 112), Vector2.new(-150, -138) },
+		}),
+	}),
+
 	-- Builds a small test station when you play in Studio on a place that
-	-- has no Pressurised parts yet. Never runs in a live server.
+	-- has no Pressurised parts yet and the planet base is turned off
+	-- (World.BUILD_PLANET_BASE = false). Never runs in a live server.
 	BUILD_TEST_AREA_IN_STUDIO = true,
 })
