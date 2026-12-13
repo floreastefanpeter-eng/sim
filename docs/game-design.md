@@ -40,6 +40,8 @@ amount of oxygen, so you have to plan and act efficiently.
 
 1. **Life support (oxygen)**: first version built (OxygenSystem,
    OxygenController, Studio test area). See below.
+   **Crew tablet and daily tasks**: built (TaskSystem, TabletSystem,
+   TabletController). Short base-maintenance jobs at consoles, reset daily.
 2. **Player data**: save credits, XP and rank so progress persists.
 3. **One training challenge** (for example the EVA pool) to give XP.
 4. **One mission** end to end: board, launch, spacewalk repair, return, reward.

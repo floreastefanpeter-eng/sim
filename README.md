@@ -74,6 +74,25 @@ the part, then Properties > Tags, or the Tag Editor in the View tab). Give any
 part the tag `OxygenStation` to turn it into a refill station. All rates are
 in `src/shared/Config.luau` under `Oxygen`.
 
+## Try the crew tablet and daily tasks
+
+1. Same as above: Baseplate place, `rojo serve`, connect, press **Play**.
+2. Your astronaut holds a crew tablet. Its screen, and the bigger tablet view
+   in the top-left corner, list today's tasks (6 picked from 12). Press **T**
+   (or click, or tap the **Tablet** button on a phone) to hide or show the big
+   view.
+3. Consoles for your next steps have a yellow diamond over them. In the test
+   area they stand in a row in front of the room's door. Walk up and hold
+   **E** to do the job. Some jobs have two steps at two consoles.
+4. Finished jobs get a green tick and are crossed out. Tasks reset every day
+   at midnight UTC. To test a reset, set `DAY_LENGTH_SECONDS` in
+   `src/shared/Config.luau` (under `Tasks`) to `120`.
+
+If the tablet sits oddly in the hand, change `TILT_DEGREES` and
+`FORWARD_OFFSET` under `Tablet` in the same file. The task list lives in
+`src/shared/DailyTasks.luau`: add a task there and tag a part `TaskStation`
+with a `StationId` attribute matching its station to give it a console.
+
 Edit the `.luau` files here (or pull Claude's changes with `git pull`), and
 Studio updates while Rojo is connected. Build the world (terrain, parts,
 models) in Studio as usual and save the place file; only scripts live here.

@@ -30,6 +30,34 @@ return table.freeze({
 		REFILL_STATION_RANGE = 12,
 	}),
 
+	-- Daily tasks shown on the crew tablet. The task list itself is in
+	-- Shared/DailyTasks.luau.
+	Tasks = table.freeze({
+		-- How many tasks each astronaut gets per day, picked from the catalogue.
+		DAILY_COUNT = 6,
+		-- Length of a "day" in seconds. Tasks reset when a new day starts
+		-- (midnight UTC with the default). Set to e.g. 120 to test resets.
+		DAY_LENGTH_SECONDS = 86400,
+		-- Tag a part with STATION_TAG and give it a StationId attribute (one of
+		-- the station ids in DailyTasks.luau) to make it a task console.
+		STATION_TAG = "TaskStation",
+		STATION_ID_ATTRIBUTE = "StationId",
+		-- How close (studs) a player must be to work on a console.
+		USE_RANGE = 10,
+		-- Player attributes the server publishes and the tablet reads.
+		STATE_ATTRIBUTE = "DailyTasks",
+	}),
+
+	-- The crew tablet every astronaut holds.
+	Tablet = table.freeze({
+		-- Where the tablet sits in the hand. If it looks wrong in your game,
+		-- change these two numbers: tilt (degrees) and how far forward it sits.
+		TILT_DEGREES = 55,
+		FORWARD_OFFSET = 0.45,
+		-- Key that opens and closes the big tablet view.
+		TOGGLE_KEY = Enum.KeyCode.T,
+	}),
+
 	-- Builds a small test station when you play in Studio on a place that
 	-- has no Pressurised parts yet. Never runs in a live server.
 	BUILD_TEST_AREA_IN_STUDIO = true,
