@@ -25,7 +25,7 @@ export type TaskDef = {
 	name: string,
 	-- Where on the base the task is, shown on the tablet.
 	room: string,
-	-- True when the task is outside the pressurised base (oxygen drains).
+	-- True when the task is somewhere without air (oxygen drains).
 	outside: boolean,
 	steps: { Step },
 }
@@ -76,8 +76,8 @@ local CATALOG: { TaskDef } = {
 	{
 		id = "fuelcell",
 		name = "Charge the rover fuel cell",
-		room = "Rover Bay",
-		outside = false,
+		room = "Rover Bay (no air)",
+		outside = true,
 		steps = {
 			{ station = "RB_Charger", action = "Charge fuel cell", hold = 4 },
 			{ station = "RB_Rover", action = "Fit fuel cell", hold = 2 },
@@ -103,8 +103,8 @@ local CATALOG: { TaskDef } = {
 	{
 		id = "seals",
 		name = "Pressure-test the airlock seals",
-		room = "Airlock",
-		outside = false,
+		room = "Airlock (no air)",
+		outside = true,
 		steps = { { station = "AL_Seals", action = "Test seals", hold = 3 } },
 	},
 	{

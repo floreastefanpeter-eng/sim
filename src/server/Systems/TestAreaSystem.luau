@@ -7,7 +7,8 @@
 --   * an oxygen refill station out on the open ground
 --   * a row of task consoles (one per daily-task step) in front of the room
 --
--- It only runs in Studio, only when Config.BUILD_TEST_AREA_IN_STUDIO is true,
+-- It only runs in Studio, only when Config.BUILD_TEST_AREA_IN_STUDIO is true
+-- and the planet base (Config.World.BUILD_PLANET_BASE) is turned off,
 -- and only when the place has no Pressurised parts yet. Once you build your
 -- own station and tag it, this stops building and gets out of the way.
 
@@ -247,7 +248,11 @@ local function build()
 end
 
 function TestAreaSystem.init()
-	if not RunService:IsStudio() or not Config.BUILD_TEST_AREA_IN_STUDIO then
+	if
+		not RunService:IsStudio()
+		or not Config.BUILD_TEST_AREA_IN_STUDIO
+		or Config.World.BUILD_PLANET_BASE
+	then
 		return
 	end
 	if #CollectionService:GetTagged(OxygenConfig.PRESSURISED_TAG) > 0 then

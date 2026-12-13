@@ -58,7 +58,37 @@ return table.freeze({
 		TOGGLE_KEY = Enum.KeyCode.T,
 	}),
 
+	-- The planet and the base. Built from code when the server starts (see
+	-- src/server/World). Set BUILD_PLANET_BASE to false to build your own map
+	-- in Studio instead; the base is also skipped if the place already has a
+	-- model called "PlanetBase" in Workspace.
+	World = table.freeze({
+		BUILD_PLANET_BASE = true,
+		-- Change the seed for a different landscape.
+		SEED = 4242,
+		-- The map is a square this many studs from the centre to each edge.
+		MAP_HALF_SIZE = 640,
+		-- The ground is flat within this distance of the base's centre.
+		FLAT_RADIUS = 240,
+		-- Roblox default is 196.2. Lower gravity sells "another planet".
+		GRAVITY = 120,
+		-- Where the outdoor work sites stand (X, Z).
+		SITES = table.freeze({
+			SolarField = Vector2.new(0, 175),
+			CommsMast = Vector2.new(-150, -150),
+			DrillSite = Vector2.new(160, 140),
+		}),
+		-- Dark trails on the ground between the base and the sites.
+		PATHS = table.freeze({
+			{ Vector2.new(0, 90), Vector2.new(0, 145) },
+			{ Vector2.new(0, 112), Vector2.new(150, 132) },
+			{ Vector2.new(0, 112), Vector2.new(-150, 112) },
+			{ Vector2.new(-150, 112), Vector2.new(-150, -138) },
+		}),
+	}),
+
 	-- Builds a small test station when you play in Studio on a place that
-	-- has no Pressurised parts yet. Never runs in a live server.
+	-- has no Pressurised parts yet and the planet base is turned off
+	-- (World.BUILD_PLANET_BASE = false). Never runs in a live server.
 	BUILD_TEST_AREA_IN_STUDIO = true,
 })
