@@ -58,6 +58,8 @@ function WorldSystem.start()
 	end
 	local started = os.clock()
 	Planet.buildTerrain()
+	-- Caves and mineral deposits wait for this before digging into it.
+	workspace:SetAttribute("PlanetTerrainReady", true)
 	Log.info(
 		"WorldSystem",
 		`Planet terrain built in {string.format("%.1f", os.clock() - started)} s`
