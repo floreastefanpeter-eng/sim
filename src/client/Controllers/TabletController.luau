@@ -1,6 +1,6 @@
 --!strict
 -- The crew tablet: shows today's tasks on the tablet in the astronaut's hand
--- and in a bigger on-screen view (press T, click, or tap the Tablet button).
+-- and in a bigger on-screen view (press Q or tap the Tablet button).
 --
 -- Read-only: the server owns task progress and publishes it as the player
 -- attribute "DailyTasks". This controller only draws it, marks the consoles
@@ -210,6 +210,8 @@ local function buildBigView(parent: Instance)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CrewTabletView"
 	gui.ResetOnSpawn = false
+	-- Hidden until the astronaut presses the tablet key.
+	gui.Enabled = false
 	gui.Parent = parent
 
 	-- Tablet bezel.

@@ -77,31 +77,40 @@ in `src/shared/Config.luau` under `Oxygen`.
 ## Try the planet base
 
 1. Same as above: Baseplate place, `rojo serve`, connect, press **Play**.
-2. You spawn inside the **Hab**, the middle module of a base on a purple,
-   rocky planet under a hard white sun. The grey baseplate is removed while
-   you play (your saved place is not changed). The terrain fills in around
-   the base during the first few seconds.
-3. Corridors lead to **Command**, **Med Lab**, **Life Support** and the
-   **Power Room**; all of them have air. The **Airlock** (south) and the
-   **Rover Bay** (south-west) have none, so oxygen drains there.
-4. Outside, dark trails lead to the **Solar Field**, the **Comms Mast** and
-   the **Drill Site**. Each has a green O2 station for a refill. Gravity is
-   lower than Earth's, so jumps go higher.
+2. You spawn inside the **Research Dome**, the big glass dome in the middle
+   of the base, next to a turning hologram of the planet. The grey baseplate
+   is removed while you play (your saved place is not changed). The terrain
+   fills in around the base during the first few seconds.
+3. Every doorway has a sliding door: walk up and press **E** (or tap the
+   prompt) to open it. It closes by itself a few seconds after you leave.
+4. Corridors with mint tiles lead to the **Recreation Dome** (north), the
+   **Bio Dome** (east) and the **Equipment Dome** (west); all of them have
+   air. The **Airlock** (south) has none, and neither does the open **Rover
+   Bay** outside it, so oxygen drains there.
+5. In the Equipment Dome, hold **E** at the rifle rack by the firing line to
+   take a training rifle. Click (or tap) to fire blue laser bolts at the
+   targets; hits are counted on the scoreboard. Use the rack again to put
+   the rifle back. It goes back by itself if you leave the dome.
+6. Outside, under a black sky full of stars and a hard white sun, dark
+   trails lead to the **Solar Field**, the **Comms Mast** and the **Drill
+   Site** (with its excavator). Each has a green O2 station for a refill.
+   Gravity is lower than Earth's, so jumps go higher.
 
 The base, terrain and lighting are all built by code in `src/server/World`
 each time the server starts, because Rojo syncs scripts, not terrain. Numbers
 to play with are under `World` in `src/shared/Config.luau` (seed, map size,
-gravity, where the outdoor sites go). Set `BUILD_PLANET_BASE = false` to go
+gravity, where the outdoor sites go, how dark the sky is). Doors are under
+`Doors` and the laser range under `LaserRange`; both can take a sound id. Set `BUILD_PLANET_BASE = false` to go
 back to the small test room. You only see the base in Play mode, not while
 editing.
 
 ## Try the crew tablet and daily tasks
 
 1. Press **Play** as above.
-2. Your astronaut holds a crew tablet. Its screen, and the bigger tablet view
-   in the top-left corner, list today's tasks (6 picked from 12). Press **T**
-   (or click, or tap the **Tablet** button on a phone) to hide or show the big
-   view.
+2. You see the base in first person, and your astronaut holds a crew
+   tablet. Press **Q** (or tap the **Tablet** button on a phone) to open the
+   big tablet view in the top-left corner with today's tasks (6 picked from
+   12); press **Q** again to put it away.
 3. Consoles for your next steps have a yellow diamond over them, visible
    through walls so you can find them around the base. Walk up and hold
    **E** to do the job. Some jobs have two steps at two consoles. Jobs in
@@ -121,17 +130,35 @@ with a `StationId` attribute matching its station to give it a console.
 2. Instead of spawning straight away, you see the game's name over a starry
    sky and the purple planet, with a **Join the crew** button under it. Your
    character does not exist yet, so nothing can happen to it.
-3. Press the button. The screen fades and you spawn in the Hab.
+3. Press the button. The screen fades and you spawn in the Research Dome.
 4. A panel slides in on the right and the camera turns to your face. Type a
    first and last name, then pick a skin tone, hair style (use the arrows),
-   hair colour and eye colour. Each pick shows on your character at once.
+   hair colour and a face (classic Roblox faces like Smile and Man Face).
+   Each pick shows on your character at once, already in the crew uniform.
 5. Press **Start my mission**. Your new name appears over your head and you
    can walk again, still holding the tablet.
 
 The game's name is a placeholder: change `GAME_NAME` and `GAME_TAGLINE` at
 the top of `src/shared/Config.luau`. The button text is under `TitleScreen`,
 and `TitleScreen.ENABLED = false` skips the title screen. The colours and hair
-styles players can pick are in `src/shared/CharacterOptions.luau`.
+styles players can pick are in `src/shared/CharacterOptions.luau`. To add a
+face, add its catalog number (from the item's link,
+`roblox.com/catalog/<number>/...`) to `FACES` there.
+
+## Try the uniform and the helmet
+
+1. Play and finish the character creator. Your astronaut wears the crew suit:
+   your last name on the chest tape, mission patches, chest comms unit, wrist
+   computer, tool belt, gloves and boots.
+2. Walk out of the base. As you leave the air, the helmet drops onto the neck
+   ring, the life support backpack appears and the helmet lamps switch on. A
+   note at the top says "Helmet sealed".
+3. Walk back in: the helmet lifts off. Other players see yours too.
+
+The suit's colours are at the top of `src/server/Appearance/Uniform.luau`.
+Timings and an on/off switch are under `Uniform` in `src/shared/Config.luau`.
+Every astronaut gets the same plain Roblox body in the game, so the suit fits
+everyone; their real avatar is not changed.
 
 Names go through Roblox's chat filter on the server, as Roblox requires for
 text other players see. **The filter does not block anything in Studio**, so

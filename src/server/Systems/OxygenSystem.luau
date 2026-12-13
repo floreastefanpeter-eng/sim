@@ -59,7 +59,12 @@ local function isInPressurisedArea(position: Vector3): boolean
 	for zone in pressurisedZones do
 		if
 			zone:IsDescendantOf(workspace)
-			and OxygenMath.isPointInBox(position, zone.CFrame, zone.Size)
+			and OxygenMath.isPointInPart(
+				position,
+				zone.CFrame,
+				zone.Size,
+				zone:IsA("Part") and zone.Shape == Enum.PartType.Cylinder
+			)
 		then
 			return true
 		end

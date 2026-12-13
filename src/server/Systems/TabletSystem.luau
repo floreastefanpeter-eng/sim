@@ -72,12 +72,21 @@ local function onCharacterAdded(player: Player, character: Model)
 	local tool = makeTablet()
 	tool.Parent = character -- parenting a Tool to the character equips it
 
-	-- If anything unequips it (a key press, a script), equip it again.
-	tool.Unequipped:Connect(function()
+	local function holdingOtherTool(): boolean
+		for _, child in character:GetChildren() do
+			if child:IsA("Tool") and child ~= tool then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function reequip()
 		task.defer(function()
 			if
 				tool.Parent
 				and tool.Parent ~= character
+				and not holdingOtherTool()
 				and humanoid.Health > 0
 				and character.Parent ~= nil
 				and player.Parent ~= nil
@@ -85,6 +94,16 @@ local function onCharacterAdded(player: Player, character: Model)
 				humanoid:EquipTool(tool)
 			end
 		end)
+	end
+
+	-- If anything unequips it (a key press, a script), equip it again,
+	-- unless the astronaut has picked up something else to hold, such as a
+	-- training rifle. When that is put away the tablet comes back.
+	tool.Unequipped:Connect(reequip)
+	character.ChildRemoved:Connect(function(child)
+		if child:IsA("Tool") and child ~= tool then
+			reequip()
+		end
 	end)
 end
 
