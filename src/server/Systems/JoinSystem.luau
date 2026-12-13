@@ -21,6 +21,7 @@ local Log = require(Shared:WaitForChild("Util"):WaitForChild("Log")) :: any
 local JoinSystem = {}
 
 local joined: { [Player]: boolean } = {}
+local spawning: { [Player]: boolean } = {}
 local joinRemote: RemoteEvent
 
 local function getRemotesFolder(): Folder
@@ -35,13 +36,25 @@ local function getRemotesFolder(): Folder
 end
 
 local function spawnCharacter(player: Player)
-	if player.Parent ~= Players then
+	if player.Parent ~= Players or spawning[player] then
 		return
 	end
+	spawning[player] = true
+	-- LoadCharacterAsync is the new name of LoadCharacter. Not every Studio
+	-- version has it yet, so fall back to the old one.
 	local ok, err = pcall(function()
 		player:LoadCharacterAsync()
 	end)
 	if not ok then
+		Log.warn("JoinSystem", `LoadCharacterAsync failed ({err}), trying LoadCharacter`)
+		ok, err = pcall(function()
+			(player :: any):LoadCharacter()
+		end)
+	end
+	spawning[player] = nil
+	if ok then
+		Log.info("JoinSystem", `Spawned {player.Name}`)
+	else
 		Log.warn("JoinSystem", `Could not spawn {player.Name}: {err}`)
 	end
 end
@@ -62,8 +75,13 @@ end
 
 local function join(player: Player)
 	if joined[player] then
+		-- Pressed again (e.g. "Try again"): spawn if they still have no body.
+		if player.Character == nil then
+			spawnCharacter(player)
+		end
 		return
 	end
+	Log.info("JoinSystem", `{player.Name} pressed join`)
 	joined[player] = true
 	player:SetAttribute(CharacterOptions.JOINED_ATTRIBUTE, true)
 	spawnCharacter(player)
@@ -111,6 +129,7 @@ function JoinSystem.start()
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player)
 		joined[player] = nil
+		spawning[player] = nil
 	end)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)

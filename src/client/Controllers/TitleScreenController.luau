@@ -175,7 +175,6 @@ local function build(playerGui: PlayerGui)
 	joinButton.TextColor3 = COLOR_TEXT
 	joinButton.TextSize = 24
 	round(joinButton, UDim.new(0, 30))
-	gradient(joinButton, COLOR_BUTTON_LIGHT, COLOR_BUTTON, 90)
 	local buttonStroke = Instance.new("UIStroke")
 	buttonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	buttonStroke.Color = Color3.new(1, 1, 1)
@@ -189,9 +188,11 @@ local function build(playerGui: PlayerGui)
 	local hover = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	joinButton.MouseEnter:Connect(function()
 		TweenService:Create(scale, hover, { Scale = 1.06 }):Play()
+		TweenService:Create(joinButton, hover, { BackgroundColor3 = COLOR_BUTTON_LIGHT }):Play()
 	end)
 	joinButton.MouseLeave:Connect(function()
 		TweenService:Create(scale, hover, { Scale = 1 }):Play()
+		TweenService:Create(joinButton, hover, { BackgroundColor3 = COLOR_BUTTON }):Play()
 	end)
 
 	screen.Parent = playerGui
@@ -262,18 +263,41 @@ local function waitForCharacter(timeout: number): boolean
 	return player.Character ~= nil
 end
 
-local function onJoinPressed(remote: RemoteEvent)
+local function getJoinRemote(): RemoteEvent?
+	local remotes = ReplicatedStorage:WaitForChild(CharacterOptions.REMOTES_FOLDER, 10)
+	local remote = remotes and remotes:WaitForChild(CharacterOptions.JOIN_REMOTE, 5)
+	if remote and remote:IsA("RemoteEvent") then
+		return remote
+	end
+	return nil
+end
+
+local function onJoinPressed()
 	local joinButton = button
 	if joining or not joinButton then
 		return
 	end
 	joining = true
 	joinButton.Text = "Launching..."
+	print("[AstronautSim] Join pressed")
+
+	local remote = getJoinRemote()
+	if not remote then
+		warn(
+			"[AstronautSim] The server has no JoinGame remote. Check the Output for server errors."
+		)
+		joinButton.Text = "Server not ready, try again"
+		joining = false
+		return
+	end
 	remote:FireServer()
 
 	if waitForCharacter(JOIN_TIMEOUT) then
 		close()
 	else
+		warn(
+			"[AstronautSim] Joined, but no character arrived. Check the Output for JoinSystem messages."
+		)
 		joinButton.Text = "Try again"
 		joining = false
 	end
@@ -291,13 +315,9 @@ function TitleScreenController.start()
 	if not joinButton then
 		return
 	end
-	local remotes = ReplicatedStorage:WaitForChild(CharacterOptions.REMOTES_FOLDER)
-	local remote = remotes:WaitForChild(CharacterOptions.JOIN_REMOTE) :: RemoteEvent
-
 	playIntro()
-	joinButton.Activated:Connect(function()
-		onJoinPressed(remote)
-	end)
+	-- Connected straight away, so the button always responds.
+	joinButton.Activated:Connect(onJoinPressed)
 end
 
 return TitleScreenController
