@@ -8,11 +8,14 @@
 -- * "+25 XP  +10 credits" toasts slide in under it after every reward.
 -- * Reaching a new rank shows a banner in the middle of the screen.
 -- * The daily reward panel shows the 7-day cycle. It opens by itself when a
---   reward is waiting (Config.DailyReward.AUTO_OPEN), or from the gift button.
+--   reward is waiting (Config.DailyReward.AUTO_OPEN), or with the G key
+--   (Config.DailyReward.TOGGLE_KEY) or the gift button. Its buttons free
+--   the mouse from first person while it is open.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config")) :: any
@@ -178,7 +181,8 @@ local function buildHud()
 	giftButton.Size = UDim2.fromOffset(38, 38)
 	giftButton.BackgroundColor3 = COLOR_FIELD
 	giftButton.AutoButtonColor = true
-	giftButton.Text = "DAY"
+	giftButton.Text =
+		string.upper(UserInputService:GetStringForKeyCode(Config.DailyReward.TOGGLE_KEY))
 	giftButton.TextSize = 11
 	giftButton.Font = Enum.Font.GothamBlack
 	giftButton.TextColor3 = COLOR_GOLD
@@ -550,11 +554,17 @@ function ProgressionController.start()
 	buildHud()
 	screen.Parent = player:WaitForChild("PlayerGui")
 
-	giftButton.Activated:Connect(function()
+	local function toggleDaily()
 		if dailyPanel then
 			closeDaily()
-		else
+		elseif screen.Enabled and Config.DailyReward.ENABLED then
 			openDaily()
+		end
+	end
+	giftButton.Activated:Connect(toggleDaily)
+	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+		if not processed and input.KeyCode == Config.DailyReward.TOGGLE_KEY then
+			toggleDaily()
 		end
 	end)
 

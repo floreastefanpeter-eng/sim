@@ -184,8 +184,8 @@ game with API access switched on:
    name above your head, e.g. "CDT Ana Pop".
 4. The daily supply drop opens by itself the first time each day. Claim it
    for credits and XP; coming back the next day raises your streak and the
-   drop, up to day 7. Missing a day starts again at day 1. The button with
-   the red dot next to the rank panel opens it again.
+   drop, up to day 7. Missing a day starts again at day 1. Press **G** (or
+   the button with the red dot next to the rank panel) to open it again.
 5. Stop and play again: your name, look, rank, credits, streak and today's
    task progress are all still there.
 

@@ -58,6 +58,9 @@ return table.freeze({
 		}),
 		-- Open the reward panel by itself when a reward is waiting.
 		AUTO_OPEN = true,
+		-- Key that opens and closes the reward panel (the mouse is locked in
+		-- first person, so the HUD button alone can't be clicked).
+		TOGGLE_KEY = Enum.KeyCode.G,
 	}),
 
 	-- Life support. Oxygen is a number from 0 to MaxOxygen, owned by the
