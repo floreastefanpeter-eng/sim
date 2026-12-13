@@ -164,6 +164,22 @@ return table.freeze({
 		REMOVE_AVATAR_ACCESSORIES = true,
 	}),
 
+	-- The crew uniform every astronaut wears (src/server/Appearance/Uniform.luau)
+	-- and the helmet that goes on outside (client HelmetController).
+	Uniform = table.freeze({
+		ENABLED = true,
+		-- Names of the helmet + backpack model on the character and of the
+		-- helmet glass inside it. The server builds them, clients animate them.
+		EVA_KIT_NAME = "EvaKit",
+		HELMET_GLASS_NAME = "HelmetGlass",
+		-- How long the helmet takes to go on and come off (seconds).
+		HELMET_ON_SECONDS = 0.55,
+		HELMET_OFF_SECONDS = 0.4,
+		-- The helmet waits this long after a respawn before following the
+		-- air, so it doesn't flash on while the server checks where you are.
+		SPAWN_GRACE_SECONDS = 0.75,
+	}),
+
 	-- Builds a small test station when you play in Studio on a place that
 	-- has no Pressurised parts yet and the planet base is turned off
 	-- (World.BUILD_PLANET_BASE = false). Never runs in a live server.

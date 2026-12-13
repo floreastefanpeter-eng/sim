@@ -1,6 +1,7 @@
 --!strict
 -- The character creator: after a new astronaut spawns, a panel lets them pick
--- a first and last name, skin tone, hair style and colour, and eye colour.
+-- a first and last name, skin tone, hair style and colour, and a classic
+-- Roblox face.
 --
 -- While it is open the character can't move and the camera looks at their
 -- face, so each pick shows up straight away. The server does the real work
@@ -18,6 +19,7 @@ local CharacterOptions = require(Shared:WaitForChild("CharacterOptions"))
 
 type Looks = CharacterOptions.Looks
 type Swatch = CharacterOptions.Swatch
+type Face = CharacterOptions.Face
 
 local COLOR_PANEL = Color3.fromRGB(20, 14, 36)
 local COLOR_FIELD = Color3.fromRGB(38, 28, 62)
@@ -169,6 +171,61 @@ local function swatchRow(
 	end
 	highlight(selected)
 	row.Parent = parent
+end
+
+-- A grid of face pictures (Roblox's own thumbnails of the catalog items),
+-- with the name of the chosen face under it.
+local function facePicker(
+	parent: Instance,
+	faces: { Face },
+	selected: number,
+	onPick: (number) -> ()
+)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.fromScale(1, 0)
+	row.AutomaticSize = Enum.AutomaticSize.Y
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(70, 70)
+	grid.CellPadding = UDim2.fromOffset(10, 10)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = row
+
+	local nameLabel: TextLabel? = nil
+	local strokes: { UIStroke } = {}
+	local function highlight(index: number)
+		for i, stroke in strokes do
+			stroke.Enabled = i == index
+		end
+		if nameLabel then
+			nameLabel.Text = faces[index].name
+		end
+	end
+
+	for i, face in faces do
+		local b = Instance.new("ImageButton")
+		b.Name = face.name
+		b.LayoutOrder = i
+		b.BackgroundColor3 = Color3.fromRGB(235, 228, 245)
+		b.Image = `rbxthumb://type=Asset&id={face.assetId}&w=150&h=150`
+		b.ScaleType = Enum.ScaleType.Fit
+		round(b, 12)
+		local stroke = Instance.new("UIStroke")
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Color = COLOR_ACCENT
+		stroke.Thickness = 3
+		stroke.Parent = b
+		strokes[i] = stroke
+		b.Activated:Connect(function()
+			highlight(i)
+			onPick(i)
+		end)
+		b.Parent = row
+	end
+	row.Parent = parent
+	-- The chosen face's name, under the grid.
+	nameLabel = text(parent, "", 14, COLOR_TEXT, Enum.Font.GothamMedium)
+	highlight(selected)
 end
 
 -- "<  Short  >" picker for hair styles.
@@ -370,9 +427,9 @@ local function open()
 		sendPreview()
 	end)
 
-	sectionTitle(scroll, "Eye colour")
-	swatchRow(scroll, CharacterOptions.EYE_COLORS, looks.eyeColor, function(i)
-		looks.eyeColor = i
+	sectionTitle(scroll, "Face")
+	facePicker(scroll, CharacterOptions.FACES, looks.face, function(i)
+		looks.face = i
 		sendPreview()
 	end)
 

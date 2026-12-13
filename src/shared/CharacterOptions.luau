@@ -3,19 +3,27 @@
 -- server uses to check a choice. Shared so the client draws exactly the
 -- options the server accepts.
 --
--- To add a colour, add a line to the list. To add a hair style, add it here
--- and teach src/server/Appearance/Look.luau how to build it.
+-- To add a colour or a face, add a line to the list. To add a hair style, add
+-- it here and teach src/server/Appearance/Look.luau how to build it.
 
 export type Looks = {
 	skinTone: number,
 	hairStyle: number,
 	hairColor: number,
-	eyeColor: number,
+	face: number,
 }
 
 export type Swatch = {
 	name: string,
 	color: Color3,
+}
+
+-- A classic Roblox face from the avatar shop. assetId is the number in the
+-- item's catalog link (roblox.com/catalog/<assetId>/...). Every player can
+-- wear these in this game; they don't need to own them.
+export type Face = {
+	assetId: number,
+	name: string,
 }
 
 export type HairStyle = {
@@ -76,21 +84,26 @@ CharacterOptions.HAIR_COLORS = table.freeze({
 	table.freeze({ name = "Teal", color = Color3.fromRGB(50, 170, 170) }),
 }) :: { Swatch }
 
-CharacterOptions.EYE_COLORS = table.freeze({
-	table.freeze({ name = "Brown", color = Color3.fromRGB(95, 60, 35) }),
-	table.freeze({ name = "Hazel", color = Color3.fromRGB(140, 110, 60) }),
-	table.freeze({ name = "Green", color = Color3.fromRGB(60, 140, 80) }),
-	table.freeze({ name = "Blue", color = Color3.fromRGB(60, 120, 210) }),
-	table.freeze({ name = "Grey", color = Color3.fromRGB(120, 130, 140) }),
-	table.freeze({ name = "Amber", color = Color3.fromRGB(210, 140, 40) }),
-	table.freeze({ name = "Violet", color = Color3.fromRGB(140, 80, 200) }),
-}) :: { Swatch }
+CharacterOptions.FACES = table.freeze({
+	table.freeze({ assetId = 144075659, name = "Smile" }),
+	table.freeze({ assetId = 86487700, name = "Man Face" }),
+	table.freeze({ assetId = 7074764, name = "Chill" }),
+	table.freeze({ assetId = 7699174, name = "Silly Fun" }),
+	table.freeze({ assetId = 7074786, name = "Check It" }),
+	table.freeze({ assetId = 26424808, name = "Know-It-All Grin" }),
+	table.freeze({ assetId = 20418658, name = "Err..." }),
+	table.freeze({ assetId = 209995366, name = "Joyful Smile" }),
+	table.freeze({ assetId = 209994875, name = "Smiling Girl" }),
+	table.freeze({ assetId = 616381207, name = "Friendly Smile" }),
+	table.freeze({ assetId = 616380929, name = "The Winning Smile" }),
+	table.freeze({ assetId = 12145366, name = "Freckles" }),
+}) :: { Face }
 
 CharacterOptions.DEFAULT_LOOKS = table.freeze({
 	skinTone = 3,
 	hairStyle = 1,
 	hairColor = 2,
-	eyeColor = 1,
+	face = 1,
 }) :: Looks
 
 -- Checks --------------------------------------------------------------------
@@ -113,7 +126,7 @@ function CharacterOptions.sanitizeLooks(value: unknown): Looks?
 		not isIndex(t.skinTone, #CharacterOptions.SKIN_TONES)
 		or not isIndex(t.hairStyle, #CharacterOptions.HAIR_STYLES)
 		or not isIndex(t.hairColor, #CharacterOptions.HAIR_COLORS)
-		or not isIndex(t.eyeColor, #CharacterOptions.EYE_COLORS)
+		or not isIndex(t.face, #CharacterOptions.FACES)
 	then
 		return nil
 	end
@@ -121,7 +134,7 @@ function CharacterOptions.sanitizeLooks(value: unknown): Looks?
 		skinTone = t.skinTone :: number,
 		hairStyle = t.hairStyle :: number,
 		hairColor = t.hairColor :: number,
-		eyeColor = t.eyeColor :: number,
+		face = t.face :: number,
 	}
 end
 
